@@ -3,6 +3,30 @@
 Interactive lecture decks (reveal.js 5) on **fuzzy and neuro-fuzzy control**: 12 decks for 10 sessions (5 weeks · 120 min + 80 min).
 Every deck has speaker notes, checkpoints (quizzes) every few slides, timers for think–pair–share, collapsible "predict, then reveal" answers and live widgets for the concepts students usually find confusing.
 
+## Study package (`study-package/`)
+
+Everything students need around the lectures, published at `…/study-package/`:
+
+| Part | Content |
+|---|---|
+| Pre-readings P01–P10 | One per session (15–25 min): robotics motivation, key ideas, worked example, self-check with answers, references to go deeper. HTML + PDF. |
+| Assignments A01–A10 | One per session: by-hand part, Python lab, short report, rubric. Individual (A01–A04), individual or pairs (A05–A07, A09), pairs (A08, A10). HTML + PDF. |
+| `labs/` + `labs.zip` | Starter code for every assignment with `pytest` self-checks (40 tests), the IR-sensor data set and the conveyor simulator. |
+| Practice exam | LaTeX source + `practice-exam.pdf` + `practice-exam-solutions.pdf` (10 problems, 200 pts). Rebuild with `make`. |
+| `references.html` | Module bibliography with short keys used in the pre-readings. |
+
+Edit the Markdown in `study-package/src/` and run:
+
+```bash
+cd study-package
+pip install markdown pymdown-extensions
+python3 build_package.py          # HTML pages, index, labs.zip
+python3 export_pdfs.py            # optional: PDFs (needs: pip install playwright && playwright install chromium)
+cd practice-exam && make          # exam PDFs (needs LaTeX)
+```
+
+**Instructor-only material** (reference solutions of the labs and the answer key of Part A) is delivered separately and must **not** be committed to a public repository.
+
 ## Publish on GitHub Pages
 
 1. Create a repository and upload the contents of this folder (keep the structure).
