@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartesian products, composition and fuzzy modus ponens · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc prereading">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/P05-composition-and-gmp.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 3 · Session 5</span><span>⏱ 20 min</span><span><a href="../../decks/06-practicing-fuzzy-relations.html">deck 06</a></span></div>
+<h1>Pre-reading 5 · Cartesian products, composition and fuzzy modus ponens</h1>
+<blockquote>
+<p><strong>Read before Session 5</strong> (workshop session — bring Python ready). ≈ 20 minutes.</p>
+</blockquote>
+<h2>Why this matters for a roboticist</h2>
+<p>Robots chain knowledge: <em>sensor readings → situation → action</em>. If we know how readings relate to situations (<span class="arithmatex">\(R_1\)</span>) and how situations relate to actions (<span class="arithmatex">\(R_2\)</span>), <strong>composition</strong> tells us how readings relate to actions. And the <strong>generalized modus ponens</strong> is exactly what a fuzzy controller computes when a noisy measurement only partially matches a rule.</p>
+<h2>Key ideas</h2>
+<p><strong>Cartesian product of two fuzzy sets</strong> — builds a relation from two sets:</p>
+<div class="arithmatex">\[ \mu_{A\times B}(x,y) = \min\big(\mu_A(x), \mu_B(y)\big) \quad (\text{or the product}). \]</div>
+<p>Example: <span class="arithmatex">\(A\)</span> = "speed is fast" on [0, 1] m/s and <span class="arithmatex">\(B\)</span> = "obstacle is close" on [0, 3] m. <span class="arithmatex">\(A \times B\)</span> is a 2-D surface — a <strong>collision-risk map</strong> that is high only where both conditions hold.</p>
+<p><strong>Max-min composition</strong> of <span class="arithmatex">\(R_1\)</span> on <span class="arithmatex">\(X\times Y\)</span> and <span class="arithmatex">\(R_2\)</span> on <span class="arithmatex">\(Y\times Z\)</span>:</p>
+<div class="arithmatex">\[ (R_1 \circ R_2)(x,z) = \max_{y}\ \min\big(R_1(x,y),\ R_2(y,z)\big). \]</div>
+<p>It works like a matrix product with "×" replaced by <strong>min</strong> and "+" by <strong>max</strong>: <em>x is related to z as strongly as the strongest chain x→y→z, and each chain is as strong as its weakest link.</em> The <strong>max-product</strong> variant uses <span class="arithmatex">\(R_1(x,y)\,R_2(y,z)\)</span> instead of min.</p>
+<p><strong>Composition of a set with a relation:</strong> <span class="arithmatex">\(B'(y) = \max_x \min(A'(x), R(x,y))\)</span>, written <span class="arithmatex">\(B' = A' \circ R\)</span>.</p>
+<p><strong>Generalized modus ponens (GMP).</strong> Represent the rule "IF <span class="arithmatex">\(x\)</span> is <span class="arithmatex">\(A\)</span> THEN <span class="arithmatex">\(y\)</span> is <span class="arithmatex">\(B\)</span>" as <span class="arithmatex">\(R = A\times B\)</span> (Mamdani). Given the fact "<span class="arithmatex">\(x\)</span> is <span class="arithmatex">\(A'\)</span>":</p>
+<div class="arithmatex">\[ B' = A' \circ (A\times B) \;\Longrightarrow\; w = \max_x \min\big(\mu_{A'}(x), \mu_A(x)\big), \qquad \mu_{B'}(y) = \min\big(w, \mu_B(y)\big). \]</div>
+<p><span class="arithmatex">\(w\)</span> is the <strong>degree of match</strong> (firing strength): the consequent is <strong>clipped</strong> at height <span class="arithmatex">\(w\)</span>. For a crisp reading (singleton <span class="arithmatex">\(A'\)</span> at <span class="arithmatex">\(x_0\)</span>), simply <span class="arithmatex">\(w = \mu_A(x_0)\)</span>.</p>
+<p><strong>Linguistic variable</strong> — a 5-tuple <span class="arithmatex">\((x, X, T(x), G, M)\)</span>: name, universe, set of terms, syntactic rule generating the terms, semantic rule assigning an MF to each term. Example: heading error on [−90°, 90°] with terms {hard_left, left, straight, right, hard_right}.</p>
+<h2>Worked mini-example</h2>
+<p>Readings <span class="arithmatex">\(x\)</span> = {left_close, front_close}; situations <span class="arithmatex">\(y\)</span> = {corridor, dead_end, open}; actions <span class="arithmatex">\(z\)</span> = {slow_down, turn_around}.</p>
+<div class="arithmatex">\[ R_1 = \begin{bmatrix} 0.8 &amp; 0.6 &amp; 0.1 \\ 0.3 &amp; 0.9 &amp; 0.2 \end{bmatrix}, \qquad R_2 = \begin{bmatrix} 0.6 &amp; 0.2 \\ 0.9 &amp; 1.0 \\ 0.1 &amp; 0 \end{bmatrix} \]</div>
+<p><span class="arithmatex">\((R_1\circ R_2)(\text{left\_close}, \text{slow\_down}) = \max(\min(0.8,0.6), \min(0.6,0.9), \min(0.1,0.1)) = \max(0.6, 0.6, 0.1) = 0.6.\)</span></p>
+<pre><code class="language-python">import numpy as np
+R1 = np.array([[.8, .6, .1], [.3, .9, .2]]); R2 = np.array([[.6, .2], [.9, 1.], [.1, 0.]])
+print(np.max(np.minimum(R1[:, :, None], R2[None, :, :]), axis=1))   # [[0.6 0.6] [0.9 0.9]]
+</code></pre>
+<h2>Check yourself</h2>
+<ol>
+<li>Compute the max-product composition entry (front_close, slow_down).</li>
+<li>Why can the max-product composition never be larger than the max-min one?</li>
+<li>Rule "IF obstacle is close THEN brake hard"; the sonar reading is a singleton at 0.8 m and <span class="arithmatex">\(\mu_{\text{close}}(0.8) = 0.5\)</span>. What does <span class="arithmatex">\(B'\)</span> look like?</li>
+</ol>
+<details>
+<summary>Answers</summary>
+<ol>
+<li><span class="arithmatex">\(\max(0.3\cdot0.6,\ 0.9\cdot0.9,\ 0.2\cdot0.1) = 0.81\)</span>.</li>
+<li>For <span class="arithmatex">\(a,b \in [0,1]\)</span>, <span class="arithmatex">\(ab \le \min(a,b)\)</span>, so every chain is weaker or equal.</li>
+<li>"brake hard" clipped at height 0.5.</li>
+</ol>
+</details>
+<h2>Go deeper (optional)</h2>
+<ul>
+<li><strong>[R] ch. 3</strong> — Cartesian products and compositions (max-min, max-product) with examples.</li>
+<li><strong>[JSM] ch. 3</strong> — compositional rule of inference and the graphical GMP.</li>
+<li><strong>[Zadeh73]</strong> — the compositional rule of inference and linguistic variables.</li>
+<li><strong>[KY] ch. 5</strong> — composition, properties, and relation equations.</li>
+</ul>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

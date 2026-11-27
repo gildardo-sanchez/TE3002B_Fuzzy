@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why fuzzy control? From crisp to fuzzy sets · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc prereading">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/P01-why-fuzzy-control.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 1 · Session 1</span><span>⏱ 20 min</span><span><a href="../../decks/01-intro-fuzzy-control.html">deck 01</a> · <a href="../../decks/02-fuzzy-logic-basics.html">deck 02</a></span></div>
+<h1>Pre-reading 1 · Why fuzzy control? From crisp to fuzzy sets</h1>
+<blockquote>
+<p><strong>Read before Session 1.</strong> ≈ 20 minutes. Bring your laptop with Python 3 and run <code>pip install scikit-fuzzy</code>.</p>
+</blockquote>
+<h2>Why this matters for a roboticist</h2>
+<p>Think about how you would program a mobile robot to slow down near an obstacle. A first attempt is a threshold: <em>if the sonar reads less than 1.0 m, brake</em>. The robot then drives at full speed at 1.01 m and slams the brakes at 0.99 m — a jerky, unnatural behaviour that also wears the motors and makes the robot oscillate when the reading is noisy. A human driver never reasons like that: we think "<em>the obstacle is getting close, brake a bit more</em>". Fuzzy control is a formal way of putting that kind of graded, linguistic knowledge into a controller.</p>
+<h2>Key ideas</h2>
+<p><strong>1. Conventional (model-based) control.</strong> The classical workflow is: (1) build a mathematical model of the plant (differential equations), (2) design a controller from the model (PID, state feedback, LQR, H∞…), (3) analyse the closed loop, (4) implement and tune. The model is never perfect; it only has to be <em>good enough</em> to design a controller that works. When the plant is strongly nonlinear, poorly known or expensive to identify, steps 1–3 become the bottleneck.</p>
+<p><strong>2. Fuzzy control.</strong> Instead of starting from equations, a fuzzy logic controller (FLC) starts from <strong>expert rules</strong> such as</p>
+<blockquote>
+<p>IF the error is <em>big positive</em> AND the error is <em>decreasing slowly</em> THEN the voltage is <em>high</em>.</p>
+</blockquote>
+<p>The controller has three blocks: <strong>fuzzification</strong> (numbers → degrees of linguistic terms), <strong>inference</strong> (evaluate the rules) and <strong>defuzzification</strong> (fuzzy conclusion → one number for the actuator). It is useful when the process is too complex for quantitative analysis, or when the available knowledge is qualitative or uncertain. Advantages: many rules act in parallel (graceful handling of nonlinearity), knowledge is stated linguistically, and one wrong rule is rarely fatal.</p>
+<p><strong>3. Crisp sets.</strong> A classical set <span class="arithmatex">\(A\)</span> on a universe <span class="arithmatex">\(U\)</span> can be described by its <em>characteristic function</em> <span class="arithmatex">\(\chi_A : U \to \{0,1\}\)</span>: an element either belongs (<span class="arithmatex">\(1\)</span>) or not (<span class="arithmatex">\(0\)</span>). Union, intersection and complement correspond to OR, AND and NOT.</p>
+<p><strong>4. Fuzzy sets (Zadeh, 1965).</strong> A fuzzy set replaces <span class="arithmatex">\(\{0,1\}\)</span> by the interval <span class="arithmatex">\([0,1]\)</span>:</p>
+<div class="arithmatex">\[ A = \{ (x, \mu_A(x)) \mid x \in U \}, \qquad \mu_A : U \to [0,1]. \]</div>
+<p><span class="arithmatex">\(\mu_A(x)\)</span> is the <strong>degree of membership</strong> of <span class="arithmatex">\(x\)</span> in <span class="arithmatex">\(A\)</span>. Every crisp set is a special fuzzy set whose membership function only takes the values 0 and 1.</p>
+<blockquote>
+<p>⚠️ <strong>Membership is not probability.</strong> <span class="arithmatex">\(\mu_{\text{close}}(0.9\,\text{m}) = 0.6\)</span> means "0.9 m is close <em>to degree</em> 0.6", not "there is a 60 % chance that it is close". There is no randomness involved.</p>
+</blockquote>
+<p><strong>5. Five shapes you will meet constantly.</strong> Triangular (<code>trimf</code>), trapezoidal (<code>trapmf</code>), Gaussian (<code>gaussmf</code>), generalized bell (<code>gbellmf</code>) and sigmoidal (<code>sigmf</code>). Piecewise-linear shapes are cheap and easy to explain (the default in embedded controllers); smooth shapes are differentiable, which matters when we <em>train</em> fuzzy systems (Session 9).</p>
+<h2>Worked mini-example</h2>
+<p>The term <strong>close</strong> for a sonar on <span class="arithmatex">\(U = [0, 3]\)</span> m is the trapezoid with parameters <span class="arithmatex">\([0, 0, 0.4, 1.2]\)</span>: full membership up to 0.4 m, then a linear ramp down to 0 at 1.2 m.</p>
+<table>
+<thead>
+<tr>
+<th>distance (m)</th>
+<th>0.3</th>
+<th>0.8</th>
+<th>1.0</th>
+<th>1.5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>crisp "close" (<span class="arithmatex">\(d \le 1.0\)</span>)</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>fuzzy <span class="arithmatex">\(\mu_{\text{close}}\)</span></td>
+<td>1</td>
+<td>0.5</td>
+<td>0.25</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>At 0.8 m: <span class="arithmatex">\(\mu = (1.2 - 0.8)/(1.2 - 0.4) = 0.5\)</span>. A braking command proportional to <span class="arithmatex">\(\mu_{\text{close}}\)</span> changes smoothly as the robot approaches.</p>
+<pre><code class="language-python">import numpy as np, skfuzzy as fuzz
+d = np.linspace(0, 3, 301)
+close = fuzz.trapmf(d, [0, 0, 0.4, 1.2])
+print(fuzz.interp_membership(d, close, 0.8))   # 0.5
+</code></pre>
+<h2>Check yourself</h2>
+<ol>
+<li>Name the three blocks of a fuzzy controller and what each one converts.</li>
+<li>Give one robotics situation where you would try a fuzzy controller <em>before</em> a model-based one, and one where you would not.</li>
+<li>For the trapezoid above, what is <span class="arithmatex">\(\mu_{\text{close}}(1.1)\)</span>?</li>
+</ol>
+<details>
+<summary>Answers</summary>
+<ol>
+<li>Fuzzification (crisp measurements → degrees of linguistic terms), inference (rules → fuzzy conclusion), defuzzification (fuzzy conclusion → crisp command).</li>
+<li>Try fuzzy first: obstacle avoidance or wall following with noisy sonars, crane/arm anti-sway with operator know-how. Not first: a DC motor with an accurately identified linear model where a PID/LQR is straightforward.</li>
+<li><span class="arithmatex">\((1.2 - 1.1)/0.8 = 0.125\)</span>.</li>
+</ol>
+</details>
+<h2>Go deeper (optional)</h2>
+<ul>
+<li><strong>[PY] ch. 1</strong> — the cruise-control discussion of conventional vs fuzzy design used in class.</li>
+<li><strong>[Lee90] Part I, introductory sections</strong> — the classic tutorial on why and when to use an FLC (free PDF).</li>
+<li><strong>[Zadeh65]</strong> — the original 15-page paper; read the first four pages.</li>
+<li><strong>[R] ch. 2</strong> — crisp sets and fuzzy sets with many drawings.</li>
+<li><strong>[Saffiotti97]</strong> — why fuzzy logic became popular in mobile-robot navigation.</li>
+</ul>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

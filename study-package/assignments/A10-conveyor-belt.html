@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuzzy control of a conveyor belt (final lab) · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc assignment">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/A10-conveyor-belt.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 5 · Session 10</span><span>Pairs</span><span>⏱ 5–6 h</span><span><a href="../labs/a10_conveyor.py">a10_conveyor.py</a></span></div>
+<h1>Assignment A10 · Fuzzy control of a conveyor belt (final lab)</h1>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Estimated time</th>
+<th>Related session</th>
+<th>Code</th>
+<th>Submit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pairs</td>
+<td>5–6 h</td>
+<td>Session 10 (deck 12)</td>
+<td><code>labs/a10_conveyor.py</code>, <code>labs/belt_sim.py</code></td>
+<td>Canvas: code + video (≤ 1 min) + report (one per pair)</td>
+</tr>
+</tbody>
+</table>
+<h2>Learning goals</h2>
+<ul>
+<li>Design a two-input fuzzy controller (fuzzy PD) from requirements.</li>
+<li>Validate it first in a lightweight simulator, then in CoppeliaSim.</li>
+</ul>
+<h2>Requirements</h2>
+<p>Bring the ball to targets <strong>0.6, −0.6 and 0 m</strong> from different starting positions, with: no fall (|x| ≤ 0.75 m), overshoot ≤ 5 cm, settling within ±2 cm in ≤ 3 s, belt command in [−1, 1] m/s.</p>
+<h2>Part A — Design by hand (20 pts)</h2>
+<ol>
+<li><strong>(8 pts)</strong> Choose inputs, terms and universes; draw the membership functions.</li>
+<li><strong>(6 pts)</strong> Write the full rule table and justify the corner cells (N, N) and (P, P).</li>
+<li><strong>(6 pts)</strong> With <span class="arithmatex">\(e\)</span> = {N, Z, P} of half-width 0.3 m and <span class="arithmatex">\(v\)</span> = {N, Z, P} of half-width 1.5 m/s, evaluate the class table (N,N→NS; N,Z→NB; N,P→NB; Z,N→PS; Z,Z→Z; Z,P→NS; P,N→PB; P,Z→PB; P,P→PS) at <span class="arithmatex">\(e = 0.15\)</span> m, <span class="arithmatex">\(v = 0.3\)</span> m/s: degrees, firing strengths and the output with Center of Maxima (peaks NB −1, NS −0.5, Z 0, PS 0.5, PB 1).</li>
+</ol>
+<h2>Part B — Simulation (35 pts)</h2>
+<p>Implement <code>controller(e, v)</code> in <code>labs/a10_conveyor.py</code>. The provided <code>belt_sim.py</code> reproduces the in-class widget. Check with <code>pytest tests/test_a10.py -v</code>.</p>
+<ol>
+<li>Compare an <strong>error-only</strong> controller (3 rules) with your <strong>error + velocity</strong> controller: plots of <span class="arithmatex">\(x(t)\)</span> for the three targets and a metrics table (<code>belt_sim.performance</code>).</li>
+<li>Plot the control surface <span class="arithmatex">\(u(e, v)\)</span>.</li>
+</ol>
+<h2>Part C — CoppeliaSim (30 pts)</h2>
+<p>Run your controller on the <code>controlBelt</code> scene through the ZeroMQ remote API (<code>pip install -U coppeliasim-zmqremoteapi-client</code>). Use stepping mode so the controller runs every simulation step. Record a short video and plot <span class="arithmatex">\(x(t)\)</span> for the three targets. Compare with the simulator: what is different and why?</p>
+<h2>Part D — Report (15 pts)</h2>
+<p>Design decisions, final MFs and rule table, results, and one paragraph on what you would change to make the controller robust to a heavier ball.</p>
+<h2>Rubric</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part A</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Part B — tests pass</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Part B — comparison and surface</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Part C — works in CoppeliaSim, video, plots</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Part D</td>
+<td>15</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

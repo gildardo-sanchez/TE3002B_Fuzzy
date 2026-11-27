@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuzzy AND, OR and NOT · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc assignment">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/A02-set-operations.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 1 · Session 2</span><span>Individual</span><span>⏱ 2 h</span><span><a href="../labs/a02_operations.py">a02_operations.py</a></span></div>
+<h1>Assignment A02 · Fuzzy AND, OR and NOT</h1>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Estimated time</th>
+<th>Related session</th>
+<th>Code</th>
+<th>Submit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Individual</td>
+<td>2 h</td>
+<td>Session 2 (deck 03)</td>
+<td><code>labs/a02_operations.py</code></td>
+<td>Canvas: <code>.py</code> file + short PDF report</td>
+</tr>
+</tbody>
+</table>
+<h2>Learning goals</h2>
+<ul>
+<li>Apply several T-norms and S-norms and compare them.</li>
+<li>Verify which classical laws hold and which fail in fuzzy logic.</li>
+</ul>
+<h2>Part A — By hand (30 pts)</h2>
+<p>A mobile robot is moving <em>fast</em> to degree <span class="arithmatex">\(a = 0.7\)</span> and the nearest obstacle is <em>close</em> to degree <span class="arithmatex">\(b = 0.4\)</span>.</p>
+<ol>
+<li><strong>(12 pts)</strong> Fill the table:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>min / max</th>
+<th>product / algebraic sum</th>
+<th>bounded (Łukasiewicz)</th>
+<th>drastic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fast AND close</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>fast OR close</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ol start="2">
+<li><strong>(6 pts)</strong> Order the four AND results from smallest to largest. Which T-norm is the most "optimistic"?</li>
+<li><strong>(6 pts)</strong> Verify De Morgan's law <span class="arithmatex">\(1 - S(a,b) = T(1-a, 1-b)\)</span> for the algebraic pair with these numbers.</li>
+<li><strong>(6 pts)</strong> Compute <span class="arithmatex">\(\mu_{\text{close}\,\cap\,\overline{\text{close}}}\)</span> and <span class="arithmatex">\(\mu_{\text{close}\,\cup\,\overline{\text{close}}}\)</span> for <span class="arithmatex">\(b = 0.4\)</span> with min/max/1−μ. Which classical laws are violated?</li>
+</ol>
+<h2>Part B — Python (50 pts)</h2>
+<p>Complete <code>labs/a02_operations.py</code> (complement, four T-norms, four S-norms, <code>de_morgan_holds</code>, <code>contradiction_violation</code>, <code>excluded_middle_violation</code>). All functions must work element-wise on NumPy arrays. Check with <code>pytest tests/test_a02.py -v</code>.</p>
+<p>Then, on <span class="arithmatex">\(x \in [0, 10]\)</span> with <span class="arithmatex">\(A\)</span> = trimf<span class="arithmatex">\([1, 4, 7]\)</span> and <span class="arithmatex">\(B\)</span> = trapmf<span class="arithmatex">\([4, 6, 8, 10]\)</span>:</p>
+<ol>
+<li>Plot in one figure (2×2 subplots) <span class="arithmatex">\(A \cup B\)</span> and <span class="arithmatex">\(A \cap B\)</span> for the min/max and the product/algebraic-sum pairs.</li>
+<li>Show numerically (with <code>de_morgan_holds</code>) which of these pairs satisfy De Morgan: (min, max), (product, algebraic sum), (bounded, bounded), (product, max).</li>
+<li>Plot <span class="arithmatex">\(A \cup \overline{A}\)</span> and <span class="arithmatex">\(A \cap \overline{A}\)</span> and mark where they are furthest from the crisp result.</li>
+</ol>
+<h2>Part C — Short report (20 pts)</h2>
+<ol>
+<li>In a rule "IF obstacle is close AND speed is fast THEN brake hard", what practical difference would you expect between using min and product for AND? (Think about how the firing strength changes when only one input changes.)</li>
+<li>Explain with your own robot example why the failure of the law of contradiction is <em>useful</em>.</li>
+</ol>
+<h2>Rubric</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part A — correct table and checks</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Part B — all tests pass</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Part B — plots and De Morgan study</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Part C</td>
+<td>20</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

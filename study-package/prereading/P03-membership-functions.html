@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membership functions in depth · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc prereading">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/P03-membership-functions.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 2 · Session 3</span><span>⏱ 20 min</span><span><a href="../../decks/04-membership-functions.html">deck 04</a></span></div>
+<h1>Pre-reading 3 · Membership functions in depth</h1>
+<blockquote>
+<p><strong>Read before Session 3.</strong> ≈ 20 minutes.</p>
+</blockquote>
+<h2>Why this matters for a roboticist</h2>
+<p>The membership functions (MFs) <em>are</em> the controller's perception: they decide what "close", "fast" or "battery low" mean in numbers. Choosing their shape, width and overlap is the main design decision when you build — and later tune — a fuzzy controller.</p>
+<h2>Key ideas</h2>
+<p><strong>Vocabulary</strong> for a fuzzy set <span class="arithmatex">\(A\)</span> on <span class="arithmatex">\(X\)</span>:</p>
+<ul>
+<li><strong>Support</strong>: <span class="arithmatex">\(\{x \mid \mu_A(x) &gt; 0\}\)</span> — where the term applies at all.</li>
+<li><strong>Core</strong>: <span class="arithmatex">\(\{x \mid \mu_A(x) = 1\}\)</span> — where it applies fully.</li>
+<li><strong>Boundary</strong>: <span class="arithmatex">\(\{x \mid 0 &lt; \mu_A(x) &lt; 1\}\)</span> — partial membership.</li>
+<li><strong>Height</strong>: <span class="arithmatex">\(\max_x \mu_A(x)\)</span>; <span class="arithmatex">\(A\)</span> is <strong>normal</strong> if its height is 1.</li>
+<li><strong>α-cut</strong>: the crisp set <span class="arithmatex">\(A_\alpha = \{x \mid \mu_A(x) \ge \alpha\}\)</span> (strong α-cut with <span class="arithmatex">\(&gt;\)</span>). α-cuts are the bridge back to crisp logic: "switch to escape mode when <span class="arithmatex">\(\mu_{\text{surrounded}} \ge 0.5\)</span>" is an α-cut.</li>
+<li><strong>Convex</strong>: every α-cut is an interval (the MF never goes down and then up again).</li>
+<li><strong>Fuzzy singleton</strong>: support is a single point with <span class="arithmatex">\(\mu = 1\)</span>. We use singletons to represent crisp sensor readings.</li>
+</ul>
+<p><strong>The five shapes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Parameters</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Triangular</td>
+<td><span class="arithmatex">\(a \le b \le c\)</span></td>
+<td><span class="arithmatex">\(\max\big(\min(\frac{x-a}{b-a}, \frac{c-x}{c-b}), 0\big)\)</span></td>
+</tr>
+<tr>
+<td>Trapezoidal</td>
+<td><span class="arithmatex">\(a \le b \le c \le d\)</span></td>
+<td><span class="arithmatex">\(\max\big(\min(\frac{x-a}{b-a}, 1, \frac{d-x}{d-c}), 0\big)\)</span></td>
+</tr>
+<tr>
+<td>Gaussian</td>
+<td>centre <span class="arithmatex">\(c\)</span>, width <span class="arithmatex">\(\sigma\)</span></td>
+<td><span class="arithmatex">\(e^{-\frac12 ((x-c)/\sigma)^2}\)</span></td>
+</tr>
+<tr>
+<td>Generalized bell</td>
+<td>width <span class="arithmatex">\(a\)</span>, slope <span class="arithmatex">\(b\)</span>, centre <span class="arithmatex">\(c\)</span></td>
+<td><span class="arithmatex">\(1/(1 + \lvert (x-c)/a \rvert^{2b})\)</span></td>
+</tr>
+<tr>
+<td>Sigmoid</td>
+<td>slope <span class="arithmatex">\(a\)</span>, crossover <span class="arithmatex">\(c\)</span></td>
+<td><span class="arithmatex">\(1/(1 + e^{-a(x-c)})\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Shoulders at the ends of a universe are trapezoids with <span class="arithmatex">\(a=b\)</span> or <span class="arithmatex">\(c=d\)</span> (e.g. "near" = trap[0, 0, 0.5, 1.2]). The sigmoid's sign of <span class="arithmatex">\(a\)</span> gives the direction: <span class="arithmatex">\(a&gt;0\)</span> for "far", <span class="arithmatex">\(a&lt;0\)</span> for "near".</p>
+<p><strong>Hedges</strong> modify a term: <em>very</em> <span class="arithmatex">\(A\)</span> → <span class="arithmatex">\(\mu_A^2\)</span> (concentration, narrower), <em>more or less</em> <span class="arithmatex">\(A\)</span> → <span class="arithmatex">\(\sqrt{\mu_A}\)</span> (dilation, wider), <em>not</em> <span class="arithmatex">\(A\)</span> → <span class="arithmatex">\(1-\mu_A\)</span>.</p>
+<p><strong>Notation.</strong> On a discrete universe: <span class="arithmatex">\(A = \sum_i \mu_A(x_i)/x_i\)</span>; on a continuous one: <span class="arithmatex">\(A = \int_X \mu_A(x)/x\)</span>. Here "∑", "∫" and "+" mean <em>union</em> and "/" is only a separator — not arithmetic!</p>
+<p><strong>Choosing an MF.</strong> (1) Look at the data (histogram); without a clear pattern start with triangles/trapezoids. (2) Start simple; move to Gaussians if needed. (3) Compare candidates empirically with an error metric. For control: 3–7 terms per variable, neighbours overlapping so that the degrees sum ≈ 1, narrower terms near zero error for precision.</p>
+<h2>Worked mini-example</h2>
+<p>Battery level on <span class="arithmatex">\(U = \{0, 10, \dots, 100\}\)</span> %, term <em>low</em>:</p>
+<div class="arithmatex">\[ \text{low} = 1/0 + 1/10 + 0.9/20 + 0.7/30 + 0.4/40 + 0.1/50 + 0/60 + \dots \]</div>
+<p>Support = {0,…,50}; core = {0, 10}; 0.5-cut = {0, 10, 20, 30}; height = 1 (normal); scalar cardinality <span class="arithmatex">\(\sum\mu = 4.1\)</span>. <em>Very low</em>: <span class="arithmatex">\(1, 1, 0.81, 0.49, 0.16, 0.01, 0,\dots\)</span> — its 0.5-cut shrinks to {0, 10, 20}.</p>
+<h2>Check yourself</h2>
+<ol>
+<li>For A = trap[2, 4, 6, 9], give the support, core and 0.5-cut.</li>
+<li>Why is the support of a Gaussian MF the whole universe?</li>
+<li>"About 50 cm from the wall" is <span class="arithmatex">\(\mu(x) = 1/(1 + ((x-50)/5)^4)\)</span>. Which family and parameters?</li>
+</ol>
+<details>
+<summary>Answers</summary>
+<ol>
+<li>Support (2, 9); core [4, 6]; 0.5-cut [3, 7.5].</li>
+<li><span class="arithmatex">\(e^{-z^2/2} &gt; 0\)</span> for every finite <span class="arithmatex">\(z\)</span>: it never reaches exactly 0 (numerically you need a tolerance).</li>
+<li>Generalized bell with <span class="arithmatex">\(a = 5\)</span>, <span class="arithmatex">\(b = 2\)</span> (because <span class="arithmatex">\(2b = 4\)</span>), <span class="arithmatex">\(c = 50\)</span>.</li>
+</ol>
+</details>
+<h2>Go deeper (optional)</h2>
+<ul>
+<li><strong>[R] ch. 4</strong> — properties of membership functions, fuzzification (and a preview of defuzzification).</li>
+<li><strong>[KY] ch. 1–2</strong> — α-cuts, convexity, normality, representation theorems.</li>
+<li><strong>[PY] ch. 2</strong> — membership functions from the control point of view.</li>
+<li><strong>[Zadeh73]</strong> — where linguistic variables and hedges were introduced.</li>
+</ul>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

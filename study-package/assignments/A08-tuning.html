@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuning the printer-head controller · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc assignment">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/A08-tuning.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 4 · Session 8</span><span>Pairs</span><span>⏱ 4 h</span><span><a href="../labs/a08_tuning.py">a08_tuning.py</a></span></div>
+<h1>Assignment A08 · Tuning the printer-head controller</h1>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Estimated time</th>
+<th>Related session</th>
+<th>Code</th>
+<th>Submit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pairs</td>
+<td>4 h</td>
+<td>Session 8 (deck 10)</td>
+<td><code>labs/a08_tuning.py</code> (+ Adjust_FLC_Printer notebook)</td>
+<td>Canvas: <code>.py</code> + report (one per pair)</td>
+</tr>
+</tbody>
+</table>
+<p>This assignment formalises the <strong>Adjust_FLC_Printer</strong> lab.</p>
+<h2>Learning goals</h2>
+<ul>
+<li>Simulate a closed loop and measure step-response metrics.</li>
+<li>Understand the fuzzy controller as a nonlinear gain and tune it on purpose, not by luck.</li>
+</ul>
+<h2>Part A — Analysis (25 pts)</h2>
+<p>Plant <span class="arithmatex">\(P(s)/V(s) = k/((s+a)(s+b))\)</span> with <span class="arithmatex">\(k = 30\)</span>, <span class="arithmatex">\(a = 2\)</span>, <span class="arithmatex">\(b = 6\)</span>; reference <span class="arithmatex">\(r = 10\)</span> cm.</p>
+<ol>
+<li><strong>(10 pts)</strong> For a P controller, derive <span class="arithmatex">\(e_{ss}\)</span> and the damping ratio <span class="arithmatex">\(\zeta\)</span> as functions of <span class="arithmatex">\(K_p\)</span>. Evaluate them for <span class="arithmatex">\(K_p = 0.5, 0.8, 2\)</span>.</li>
+<li><strong>(5 pts)</strong> Why can't any <span class="arithmatex">\(K_p\)</span> remove the steady-state error completely?</li>
+<li><strong>(10 pts)</strong> For the 5-term FLC with Zero term <span class="arithmatex">\(\pm z\)</span> (neighbours at <span class="arithmatex">\(\pm z\)</span>, <span class="arithmatex">\(\pm 2z\)</span>), estimate the slope of the control curve at <span class="arithmatex">\(e = 0\)</span> for <span class="arithmatex">\(z = 5\)</span> cm (hint: for small <span class="arithmatex">\(e\)</span> only Z, PS/NS fire; use the weighted average with peaks 0 and ±3 V). Which "equivalent <span class="arithmatex">\(K_p\)</span>" does the FLC have near the target?</li>
+</ol>
+<h2>Part B — Python (45 pts)</h2>
+<p>Complete <code>simulate</code>, <code>metrics</code>, <code>p_controller</code> and <code>fuzzy_controller</code> in <code>labs/a08_tuning.py</code> and check with <code>pytest tests/test_a08.py -v</code>. Reference: P controller with <span class="arithmatex">\(K_p = 0.8\)</span>, move from −10 to +10 cm. Then:</p>
+<ol>
+<li>Use only <strong>three</strong> linguistic values for error and voltage. Compare with five.</li>
+<li>Make the zero-error zone <strong>wider</strong>, then <strong>narrower</strong> (at least 3 values of <span class="arithmatex">\(z\)</span>). Show the control curves and the step responses.</li>
+<li>Switch defuzzification methods: effect on computation time <em>and</em> on the response.</li>
+<li>Tune the membership functions to get the <strong>best response you can</strong>; state your criterion (e.g. minimise <span class="arithmatex">\(e_{ss}\)</span> with overshoot &lt; 1 cm).</li>
+</ol>
+<p>Report a table: configuration · <span class="arithmatex">\(e_{ss}\)</span> · overshoot · settling time.</p>
+<h2>Part C — Report (30 pts)</h2>
+<ol>
+<li>Explain your best design using the control curve ("near zero the slope is …, for large errors …").</li>
+<li>Your FLC still has a steady-state error. Propose (and, for bonus +10, implement) a fuzzy PI or a second input that removes it.</li>
+</ol>
+<h2>Rubric</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part A</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Part B — tests</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Part B — experiments 1–4 with table and plots</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Part C</td>
+<td>30</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>100</strong> (+10 bonus)</td>
+</tr>
+</tbody>
+</table>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

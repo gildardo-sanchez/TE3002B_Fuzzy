@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neuro-fuzzy systems — Sugeno models and ANFIS · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc prereading">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/P09-neuro-fuzzy-anfis.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 5 · Session 9</span><span>⏱ 25 min</span><span><a href="../../decks/11-neuro-fuzzy-anfis.html">deck 11</a></span></div>
+<h1>Pre-reading 9 · Neuro-fuzzy systems — Sugeno models and ANFIS</h1>
+<blockquote>
+<p><strong>Read before Session 9.</strong> ≈ 25 minutes.</p>
+</blockquote>
+<h2>Why this matters for a roboticist</h2>
+<p>Tuning membership functions by hand (Session 8) is slow. When you have <strong>data</strong> — logged sensor readings, a calibration table, recordings of a human operator — a neuro-fuzzy system can <em>learn</em> its membership functions and rule outputs, and still be read afterwards as IF–THEN rules. Typical robotics uses: sensor calibration, learning an inverse model, imitating an operator, auto-tuning controllers.</p>
+<h2>Key ideas</h2>
+<p><strong>Takagi–Sugeno–Kang (TSK) models.</strong> The consequent is a <em>function</em> instead of a fuzzy set. First order, two inputs:</p>
+<blockquote>
+<p>Rule <span class="arithmatex">\(i\)</span>: IF <span class="arithmatex">\(x\)</span> is <span class="arithmatex">\(A_i\)</span> AND <span class="arithmatex">\(y\)</span> is <span class="arithmatex">\(B_i\)</span> THEN <span class="arithmatex">\(f_i = p_i x + q_i y + r_i\)</span></p>
+</blockquote>
+<div class="arithmatex">\[ f = \frac{\sum_i w_i f_i}{\sum_i w_i} = \sum_i \bar w_i f_i, \qquad \bar w_i = \frac{w_i}{\sum_j w_j}. \]</div>
+<p>No defuzzification of shapes is needed. Zero order (<span class="arithmatex">\(f_i = r_i\)</span>) is equivalent to a Mamdani system with singleton outputs and weighted-average defuzzification.</p>
+<p><strong>ANFIS (Jang, 1993)</strong> writes a first-order Sugeno system as a 5-layer feed-forward network:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Nodes</th>
+<th>Output</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>one per MF</td>
+<td><span class="arithmatex">\(\mu_{A_i}(x)\)</span>, <span class="arithmatex">\(\mu_{B_i}(y)\)</span></td>
+<td><strong>premise</strong> (e.g. centre, width) — adaptive</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Π, one per rule</td>
+<td><span class="arithmatex">\(w_i = \mu_{A_i}(x)\,\mu_{B_i}(y)\)</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>N</td>
+<td><span class="arithmatex">\(\bar w_i = w_i / \sum w\)</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>one per rule</td>
+<td><span class="arithmatex">\(\bar w_i f_i\)</span></td>
+<td><strong>consequent</strong> <span class="arithmatex">\((p_i, q_i, r_i)\)</span> — adaptive</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>Σ</td>
+<td><span class="arithmatex">\(\sum_i \bar w_i f_i\)</span></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Hybrid learning.</strong></p>
+<ul>
+<li><em>Forward pass</em>: with the premise parameters fixed, the output is <strong>linear</strong> in the consequent parameters → solve them in one shot by <strong>least squares</strong>.</li>
+<li><em>Backward pass</em>: with the consequents fixed, update the premise parameters by <strong>gradient descent</strong> on <span class="arithmatex">\(E = \sum_k (y_k - \hat y_k)^2\)</span>. Smooth MFs (Gaussian, bell) are needed because the gradient must exist.</li>
+</ul>
+<p><strong>Design choices.</strong> Grid partition with <span class="arithmatex">\(m\)</span> MFs per input and <span class="arithmatex">\(n\)</span> inputs gives <span class="arithmatex">\(m^n\)</span> rules (curse of dimensionality) — clustering is the alternative. Always keep a validation/test split and stop when validation error rises. If an expert is available, initialise with the expert's MFs: that is the advantage over a plain neural network.</p>
+<h2>Worked mini-example — calibrating an IR range sensor</h2>
+<p>Two rules for distance <span class="arithmatex">\(d\)</span> (m) from the sensor voltage <span class="arithmatex">\(V\)</span>:
+R1: IF <span class="arithmatex">\(V\)</span> is low (Gaussian, <span class="arithmatex">\(c=0.8\)</span>, <span class="arithmatex">\(\sigma=0.4\)</span>) THEN <span class="arithmatex">\(d_1 = -0.5V + 0.9\)</span>;
+R2: IF <span class="arithmatex">\(V\)</span> is high (Gaussian, <span class="arithmatex">\(c=2.2\)</span>, <span class="arithmatex">\(\sigma=0.4\)</span>) THEN <span class="arithmatex">\(d_2 = -0.05V + 0.2\)</span>.</p>
+<p>At <span class="arithmatex">\(V = 1.0\)</span> V: <span class="arithmatex">\(w_1 = e^{-0.125} = 0.883\)</span>, <span class="arithmatex">\(w_2 = e^{-4.5} = 0.011\)</span> → <span class="arithmatex">\(\bar w_1 = 0.988\)</span>, <span class="arithmatex">\(\bar w_2 = 0.012\)</span>; <span class="arithmatex">\(d_1 = 0.4\)</span>, <span class="arithmatex">\(d_2 = 0.15\)</span> → <span class="arithmatex">\(d \approx 0.397\)</span> m.</p>
+<h2>Check yourself</h2>
+<ol>
+<li>How many premise and consequent parameters does a first-order ANFIS with 2 inputs, 3 Gaussian MFs per input and a full grid have?</li>
+<li>Why can the consequent parameters be found by least squares but not the premise parameters?</li>
+<li>Compute the output of the mini-example at <span class="arithmatex">\(V = 1.5\)</span> V.</li>
+</ol>
+<details>
+<summary>Answers</summary>
+<ol>
+<li>Rules <span class="arithmatex">\(3^2 = 9\)</span>. Premise: 6 MFs × 2 = 12. Consequent: 9 × 3 = 27. Total 39.</li>
+<li>The output is linear in <span class="arithmatex">\((p_i, q_i, r_i)\)</span> for fixed <span class="arithmatex">\(\bar w_i\)</span>, but nonlinear in the MF centres and widths.</li>
+<li><span class="arithmatex">\(V=1.5\)</span> is equidistant from both centres → <span class="arithmatex">\(\bar w_1 = \bar w_2 = 0.5\)</span>; <span class="arithmatex">\(d_1 = 0.15\)</span>, <span class="arithmatex">\(d_2 = 0.125\)</span> → <span class="arithmatex">\(d = 0.1375\)</span> m.</li>
+</ol>
+</details>
+<h2>Go deeper (optional)</h2>
+<ul>
+<li><strong>[Jang93]</strong> — the original ANFIS paper (sections II–IV).</li>
+<li><strong>[JSM] ch. 12</strong> — ANFIS, hybrid learning and examples.</li>
+<li><strong>[TS85]</strong> — the Takagi–Sugeno model and fuzzy identification.</li>
+<li><strong>[PY] ch. 5</strong> — fuzzy identification and estimation (least squares and gradient methods).</li>
+<li><strong>[VA]</strong> — the NeuroFuzzy part of the course reference.</li>
+</ul>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+% Build:   make        (produces practice-exam.pdf and practice-exam-solutions.pdf)
+% Solutions are toggled with \def\SOL{1} on the command line.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{array,booktabs,multirow}
+\usepackage{xcolor}
+\usepackage[breakable]{tcolorbox}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\usepackage[colorlinks=false,hidelinks]{hyperref}
+\setlist[enumerate,1]{label=(\alph*),itemsep=3pt,topsep=3pt}
+\setlist[enumerate,2]{label=(\roman*),itemsep=2pt,topsep=2pt}
+\setlist[itemize]{itemsep=1pt,topsep=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\newif\ifsol
+\ifx\SOL\undefined\solfalse\else\soltrue\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{TE3002B -- Practice Exam (Module 3: Intelligent Control)}
+\rhead{\ifsol Solutions\else Exam\fi}
+\cfoot{\thepage}
+
+% \sol{...} appears only in the solutions version
+\newcommand{\sol}[1]{\ifsol\begin{tcolorbox}[colback=green!5,colframe=green!45!black,boxrule=0.4pt,left=3pt,right=3pt,top=2pt,bottom=2pt,breakable]\small #1\end{tcolorbox}\else\vspace{1.6cm}\fi}
+\newcommand{\pts}[1]{\hfill\textbf{[#1 pts]}}
+\newcommand{\prob}[3]{\vspace{6pt}\par\noindent{\large\textbf{#1.- #2}}\hfill\textbf{(#3 points)}\par\vspace{-2pt}\hrule\vspace{4pt}}
+\newcommand{\tri}{\operatorname{tri}}
+\newcommand{\trap}{\operatorname{trap}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\textbf{TE3002B -- Implementation of Intelligent Robotics}}\\[4pt]
+{\Large Practice Exam -- Module 3: Fuzzy and Neuro-Fuzzy Control}\\[4pt]
+\ifsol\textbf{SOLUTIONS}\else Name: \rule{7cm}{0.4pt}\hfill ID: \rule{3cm}{0.4pt}\fi
+\end{center}
+
+\textbf{How to use it.} The real exam is expected to last about 90 minutes and be worth 100 points, with trace-style problems (compute it, justify it, no code). This practice exam covers \emph{every} topic of the module in the same style. Total: 200 points ($\approx 0.9$ min/point), so:
+\begin{itemize}
+\item \textbf{Full run} $\approx 3$~h; \textbf{Quick run} (about 100 pts, 90 min): problems 6, 8 and 9 plus one more of your choice.
+\item Always \emph{show the computations}; an answer without justification gets partial credit only.
+\item Conventions unless stated otherwise: AND $=\min$, OR $=\max$, NOT $=1-\mu$, implication by clipping ($\min$), aggregation by $\max$. $\tri[a,b,c]$ and $\trap[a,b,c,d]$ denote triangular and trapezoidal membership functions. Calculators allowed; round to 3 decimals.
+\end{itemize}
+
+\noindent\begin{tabular}{@{}llr@{\hspace{2em}}llr@{}}
+\toprule
+\multicolumn{3}{l}{\textbf{Fuzzy sets and logic}} & \multicolumn{3}{l}{\textbf{Inference and control}}\\
+\midrule
+1 & Membership functions, $\alpha$-cuts & 20 & 6 & Mamdani inference (robot speed) & 25\\
+2 & Operations, T-norms and S-norms & 20 & 7 & Rule tables (pendulum) & 15\\
+3 & Discrete sets and hedges & 15 & 8 & Defuzzification & 25\\
+4 & Fuzzy relations & 20 & 9 & Printer-head FLC and tuning & 20\\
+5 & Composition and generalized modus ponens & 25 & 10 & Sugeno models and ANFIS & 15\\
+\bottomrule
+\end{tabular}
+
+\newpage
+%=====================================================================
+\section*{Part I -- Fuzzy sets and fuzzy logic}
+%=====================================================================
+
+\prob{1}{Membership functions, support, core and $\alpha$-cuts}{20}
+
+A mobile robot describes the distance $d$ (m) to the nearest obstacle with the term \emph{close} $=\trap[0,0,0.3,1.0]$.
+\begin{enumerate}
+\item \pts{5} Compute $\mu_{\text{close}}(d)$ for $d = 0.2,\ 0.5,\ 0.8,\ 1.2$ m.
+\sol{$d\le 0.3$: $\mu=1$. On $[0.3,1.0]$: $\mu=(1.0-d)/0.7$. Hence $\mu(0.2)=1$, $\mu(0.5)=0.5/0.7=0.714$, $\mu(0.8)=0.2/0.7=0.286$, $\mu(1.2)=0$.}
+\item \pts{5} Give the support, the core and the $0.5$-cut of \emph{close}. Is the set normal? Convex?
+\sol{Support $[0,1.0)$; core $[0,0.3]$; $0.5$-cut: $(1-d)/0.7\ge 0.5 \Leftrightarrow d\le 0.65$, so $[0,0.65]$. Normal (height 1) and convex (non-increasing).}
+\item \pts{4} The term \emph{about 1.5 m} is $\mu(x) = 1/\big(1+|(x-1.5)/0.25|^{6}\big)$. Which family is it? Give its parameters and the two points where $\mu=0.5$.
+\sol{Generalized bell with width $a=0.25$, slope $b=3$ ($2b=6$), centre $c=1.5$. $\mu=0.5$ when $|x-c|=a$: $x=1.25$ and $x=1.75$ m.}
+\item \pts{3} Compute a Gaussian \emph{far} with centre $2$ m and $\sigma=0.5$ m at $d=2.5$ m. What is its support on $[0,3]$?
+\sol{$e^{-\frac12(0.5/0.5)^2}=e^{-0.5}=0.607$. The support is the whole universe $[0,3]$: a Gaussian is never exactly 0.}
+\item \pts{3} A teammate says: ``$\mu_{\text{close}}(0.5)=0.714$, so there is a 71\% probability that the obstacle is close''. Correct the statement.
+\sol{Membership is a degree of compatibility with a vague concept, not a probability: the distance 0.5 m is known exactly and is ``close'' \emph{to degree} 0.714. Nothing is random.}
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\prob{2}{Fuzzy operations, T-norms and S-norms}{20}
+
+Obstacle on the left: $a=\mu_{\text{left\_close}}=0.6$. Obstacle in front: $b=\mu_{\text{front\_close}}=0.3$.
+\begin{enumerate}
+\item \pts{8} Compute $a$ AND $b$ with the min, product, bounded difference ($\max(0,a+b-1)$) and drastic product; and $a$ OR $b$ with max, algebraic sum, bounded sum ($\min(1,a+b)$) and drastic sum.
+\sol{AND: $\min=0.3$, product $=0.18$, bounded $=\max(0,-0.1)=0$, drastic $=0$ (neither is 1).\\
+OR: $\max=0.6$, algebraic sum $=0.6+0.3-0.18=0.72$, bounded $=\min(1,0.9)=0.9$, drastic $=1$ (neither is 0).}
+\item \pts{4} Verify De Morgan's law $1-S(a,b)=T(1-a,1-b)$ for $(T,S)=(\min,\max)$. Then show with the same numbers that (product, max) is \emph{not} a dual pair.
+\sol{$(\min,\max)$: $1-0.6=0.4$ and $\min(0.4,0.7)=0.4$ \checkmark. (product, max): $1-\max=0.4$ but $0.4\cdot0.7=0.28\neq 0.4$.}
+\item \pts{4} Compute $\mu_{A\cap\overline{A}}$ and $\mu_{A\cup\overline{A}}$ for $\mu_A=a=0.6$. Which classical laws fail? For which value of $\mu_A$ is the failure largest?
+\sol{$\min(0.6,0.4)=0.4\neq0$ (law of contradiction fails); $\max(0.6,0.4)=0.6\neq1$ (excluded middle fails). Largest at $\mu_A=0.5$ (both equal 0.5).}
+\item \pts{4} Rule: ``IF left is close AND front is close THEN turn sharply''. Explain the practical difference between using min and product for the AND when $b$ changes slightly while $a$ stays at 0.6.
+\sol{With min the strength $=\min(0.6,b)$ follows $b$ only while $b<0.6$ and ignores $a$ (a change of $a$ above $b$ has no effect). With product $=0.6\,b$ both inputs always influence the result, giving a smoother control surface; values are smaller (0.18 vs 0.3).}
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\prob{3}{Discrete fuzzy sets and hedges}{15}
+
+The payload of a gripper is described on $U=\{0,1,2,3,4,5\}$ kg by
+\[ \text{heavy} = 0/0 + 0.1/1 + 0.4/2 + 0.8/3 + 1/4 + 1/5 . \]
+\begin{enumerate}
+\item \pts{5} Give support, core, $0.5$-cut and scalar cardinality $|\text{heavy}|$.
+\sol{Support $\{1,2,3,4,5\}$; core $\{4,5\}$; $0.5$-cut $\{3,4,5\}$; $|\text{heavy}|=0+0.1+0.4+0.8+1+1=3.3$.}
+\item \pts{6} Compute \emph{very heavy} ($\mu^2$), \emph{more or less heavy} ($\sqrt\mu$) and \emph{not very heavy}. Give the $0.5$-cut of the first two.
+\sol{very heavy $=0,\ 0.01,\ 0.16,\ 0.64,\ 1,\ 1$ $\Rightarrow$ $0.5$-cut $\{3,4,5\}$.\\
+more or less heavy $=0,\ 0.316,\ 0.632,\ 0.894,\ 1,\ 1$ $\Rightarrow$ $0.5$-cut $\{2,3,4,5\}$.\\
+not very heavy $=1,\ 0.99,\ 0.84,\ 0.36,\ 0,\ 0$.}
+\item \pts{4} The gripper switches to ``slow mode'' when the payload is \emph{more or less heavy} with degree $\ge 0.5$. Write the equivalent crisp condition and explain why this is an $\alpha$-cut.
+\sol{$\sqrt{\mu}\ge0.5\Leftrightarrow\mu\ge0.25$: payload $\ge 2$ kg on this universe. It is the crisp set $\{x\mid \mu_{\text{m.l.heavy}}(x)\ge 0.5\}$, i.e.\ the $0.5$-cut of the modified term.}
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\prob{4}{Fuzzy relations}{20}
+
+On $X=Y=\{x_1,x_2,x_3\}$ consider
+\[
+R=\begin{pmatrix}1&0.7&0.2\\0.7&1&0.5\\0.2&0.5&1\end{pmatrix},\qquad
+S=\begin{pmatrix}0.4&0.9&0\\0.3&0.6&0.8\\1&0.1&0.5\end{pmatrix}.
+\]
+\begin{enumerate}
+\item \pts{6} Compute $R\cup S$ and $R\cap S$.
+\sol{$R\cup S=\begin{pmatrix}1&0.9&0.2\\0.7&1&0.8\\1&0.5&1\end{pmatrix}$, \quad $R\cap S=\begin{pmatrix}0.4&0.7&0\\0.3&0.6&0.5\\0.2&0.1&0.5\end{pmatrix}$.}
+\item \pts{4} Give the two projections of $S$ (max over the other variable).
+\sol{On $X$ (row max): $(0.9,\ 0.8,\ 1)$. On $Y$ (column max): $(1,\ 0.9,\ 0.8)$.}
+\item \pts{4} Is $R$ reflexive? Symmetric? Is $S$?
+\sol{$R$: reflexive (diagonal all 1) and symmetric ($R=R^\top$). $S$: neither ($S_{11}=0.4$; $S_{12}=0.9\neq S_{21}=0.3$).}
+\item \pts{6} A relation is max-min transitive if $R\circ R\le R$ element-wise. Compute $R\circ R$ and decide whether $R$ is transitive. Interpret for ``$x$ is similar to $y$''.
+\sol{$R\circ R=\begin{pmatrix}1&0.7&0.5\\0.7&1&0.5\\0.5&0.5&1\end{pmatrix}$. Entry $(1,3)$: $\max(\min(1,0.2),\min(0.7,0.5),\min(0.2,1))=0.5>R_{13}=0.2$ $\Rightarrow$ \textbf{not} transitive. Through $x_2$, $x_1$ and $x_3$ are similar to degree 0.5, but $R$ says only 0.2: the similarity is not consistent along chains.}
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\prob{5}{Composition and generalized modus ponens}{25}
+
+\textbf{Composition.} Sensor patterns $x_1,x_2,x_3$ relate to situations $y_1,y_2$ by $R_1$, and situations to actions $z_1,z_2,z_3$ by $R_2$:
+\[
+R_1=\begin{pmatrix}0.7&0.2\\0.4&0.9\\0.1&0.5\end{pmatrix},\qquad
+R_2=\begin{pmatrix}0.8&0.3&0\\0.2&0.6&1\end{pmatrix}.
+\]
+\begin{enumerate}
+\item \pts{8} Compute $R_1\circ R_2$ with max-min. Show the chains for entry $(x_2,z_3)$.
+\sol{$R_1\circ R_2=\begin{pmatrix}0.7&0.3&0.2\\0.4&0.6&0.9\\0.2&0.5&0.5\end{pmatrix}$. Entry $(x_2,z_3)$: $\max(\min(0.4,0),\min(0.9,1))=\max(0,0.9)=0.9$.}
+\item \pts{5} Compute the max-product composition. Why is no entry larger than in (a)?
+\sol{$\begin{pmatrix}0.56&0.21&0.2\\0.32&0.54&0.9\\0.1&0.3&0.5\end{pmatrix}$. For $a,b\in[0,1]$, $ab\le\min(a,b)$, so every chain is weaker or equal.}
+\end{enumerate}
+\textbf{GMP.} Universes $x\in\{0,1,2,3\}$ m and $y\in\{0,0.5,1\}$ (turn rate). Rule: IF the obstacle is \emph{about 1 m} THEN the turn rate is \emph{high}, with $A=(0.2,\ 1,\ 0.5,\ 0)$ and $B=(0,\ 0.4,\ 1)$. Fact: $A'=(0,\ 0.3,\ 0.9,\ 0.4)$.
+\begin{enumerate}[resume]
+\item \pts{6} Build $R=A\times B$ with min and compute $B'=A'\circ R$.
+\sol{$R=\begin{pmatrix}0&0.2&0.2\\0&0.4&1\\0&0.4&0.5\\0&0&0\end{pmatrix}$.
+$B'(y)=\max_x\min(A'(x),R(x,y))$: $y=0$: 0; $y=0.5$: $\max(0,0.3,0.4,0)=0.4$; $y=1$: $\max(0,0.3,0.5,0)=0.5$. So $B'=(0,\ 0.4,\ 0.5)$.}
+\item \pts{4} Compute the degree of match $w=\max_x\min(A'(x),A(x))$ and verify that $B'=\min(w,B)$.
+\sol{$\min$: $(0,\ 0.3,\ 0.5,\ 0)$ $\Rightarrow$ $w=0.5$. $\min(0.5,B)=(0,\ 0.4,\ 0.5)=B'$ \checkmark.}
+\item \pts{2} What is $w$ if the fact is a crisp reading of exactly 2 m (a singleton)?
+\sol{$w=\mu_A(2)=0.5$.}
+\end{enumerate}
+
+\newpage
+%=====================================================================
+\section*{Part II -- Inference and control}
+%=====================================================================
+
+\prob{6}{Mamdani inference: how fast should the robot go?}{25}
+
+Inputs: distance to the front obstacle $d$ with \emph{near} $=\trap[0,0,0.5,1.2]$, \emph{medium} $=\tri[0.5,1.25,2]$, \emph{far} $=\trap[1.3,2,3,3]$ (m); heading error $h$ with \emph{small} $=\trap[0,0,10,35]$, \emph{large} $=\trap[15,45,90,90]$ (degrees). Output speed terms with peaks \emph{slow} $0.05$, \emph{medium} $0.25$, \emph{fast} $0.45$ m/s.
+\begin{center}
+R1: IF $d$ is far AND $h$ is small THEN fast\\
+R2: IF $d$ is medium AND $h$ is small THEN medium\\
+R3: IF $d$ is near OR $h$ is large THEN slow
+\end{center}
+\begin{enumerate}
+\item \pts{6} Fuzzify $d=1.0$ m and $h=25^\circ$.
+\sol{near $=(1.2-1.0)/0.7=0.286$; medium $=(1.0-0.5)/0.75=0.667$; far $=0$. small $=(35-25)/25=0.4$; large $=(25-15)/30=0.333$.}
+\item \pts{6} Compute the firing strengths $w_1,w_2,w_3$.
+\sol{$w_1=\min(0,0.4)=0$; $w_2=\min(0.667,0.4)=0.4$; $w_3=\max(0.286,0.333)=0.333$.}
+\item \pts{5} Compute the speed with Center of Maxima.
+\sol{$v=\dfrac{0.4(0.25)+0.333(0.05)}{0.4+0.333}=\dfrac{0.1+0.0167}{0.733}=0.159$ m/s.}
+\item \pts{4} Recompute the speed if R3 used AND instead of OR. Which version is safer and why?
+\sol{$w_3=\min(0.286,0.333)=0.286$ $\Rightarrow$ $v=(0.1+0.0143)/0.686=0.167$ m/s. OR is safer: either reason (obstacle near, or a sharp turn) is enough to slow down; with AND the robot only slows when \emph{both} hold.}
+\item \pts{4} Is the rule base complete (does every input fire at least one rule)? Justify.
+\sol{Yes. If $h>15^\circ$, \emph{large}$>0$ fires R3. If $h\le15^\circ$, \emph{small}$>0$; then $d<1.2$ fires R3 (near), $0.5<d<2$ fires R2 and $d>1.3$ fires R1 — together they cover $[0,3]$.}
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\prob{7}{Rule tables: the inverted pendulum}{15}
+
+Angle $\theta$ and angular velocity $\omega$ use the terms NH, NL, Z, PL, PH; the output (cart speed) too. Known rules: $(\theta,\omega)=(Z,X)\to X$ and $(X,Z)\to X$ for every term $X$, plus $(NL,PL)\to Z$ and $(PL,NL)\to Z$.
+\begin{enumerate}
+\item \pts{5} Complete the $5\times5$ table with a consistent pattern and state the pattern.
+\sol{Index the terms $-2,\dots,2$ (NH$\ldots$PH). Pattern: output $=\operatorname{clamp}(\theta+\omega,-2,2)$. Rows $\theta$ = NH, NL, Z, PL, PH; columns $\omega$ = NH, NL, Z, PL, PH:\\
+NH: NH NH NH NL Z \;|\; NL: NH NH NL Z PL \;|\; Z: NH NL Z PL PH \;|\; PL: NL Z PL PH PH \;|\; PH: Z PL PH PH PH.}
+\item \pts{6} For a reading with $\theta$: Z $=0.6$, PL $=0.4$ and $\omega$: NL $=0.7$, Z $=0.3$, list the rules that fire and their strengths, and aggregate per output term.
+\sol{$(Z,NL)\to NL$: 0.6; $(Z,Z)\to Z$: 0.3; $(PL,NL)\to Z$: 0.4; $(PL,Z)\to PL$: 0.3. Per term: NL 0.6, Z $\max(0.3,0.4)=0.4$, PL 0.3.}
+\item \pts{4} With peaks NL $=-1$, Z $=0$, PL $=1$ (normalised units) compute the output with Center of Maxima. Interpret the sign.
+\sol{$(0.6(-1)+0.4(0)+0.3(1))/(0.6+0.4+0.3)=-0.3/1.3=-0.231$. Slightly negative: the pole is almost upright but falling left, so the cart moves gently left to catch it (the derivative/damping action dominates).}
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\prob{8}{Defuzzification}{25}
+
+On the output universe $[0,10]$, two rules fire: \emph{low} $=\tri[0,2,4]$ clipped at $0.5$ and \emph{high} $=\tri[4,7,10]$ clipped at $0.8$. The aggregated set is their union.
+\begin{enumerate}
+\item \pts{5} Describe both clipped sets (bases, tops, heights) and compute their areas $A_1, A_2$.
+\sol{Low: base $[0,4]$, top $[1,3]$ (where $\tri\ge0.5$), height 0.5 $\Rightarrow$ $A_1=\frac{(4+2)}{2}0.5=1.5$. High: base $[4,10]$, top $[6.4,7.6]$ ($\tri\ge 0.8$ $\Leftrightarrow$ $|x-7|\le0.6$), height 0.8 $\Rightarrow$ $A_2=\frac{(6+1.2)}{2}0.8=2.88$.}
+\item \pts{6} Compute the centroid of the aggregated set. (Both clipped sets are symmetric.)
+\sol{Centroids $\bar z_1=2$, $\bar z_2=7$; the sets do not overlap (they only touch at 4), so the union's area is $1.5+2.88=4.38$ and $z^*=(1.5\cdot2+2.88\cdot7)/4.38=23.16/4.38=5.288$.}
+\item \pts{3} Compute the center of sums. Why does it coincide with (b) here?
+\sol{$(A_1\bar z_1+A_2\bar z_2)/(A_1+A_2)=5.288$. Center of sums counts overlaps twice; here there is no overlap, so it equals the centroid.}
+\item \pts{4} Compute MOM, SOM and LOM.
+\sol{The maximum (0.8) is reached on $[6.4,7.6]$: MOM $=7$, SOM $=6.4$, LOM $=7.6$.}
+\item \pts{3} Compute the weighted average with peaks 2 and 7.
+\sol{$(0.5\cdot2+0.8\cdot7)/1.3=6.6/1.3=5.077$.}
+\item \pts{4} Compute the bisector. (Hint: half of the area is 2.19; the rising edge of \emph{high} is $\mu=(z-4)/3$.)
+\sol{Need $2.19-1.5=0.69$ inside \emph{high} from $z=4$: $\int_4^{z}\frac{t-4}{3}dt=\frac{(z-4)^2}{6}=0.69$ $\Rightarrow$ $z=4+\sqrt{4.14}=6.035$ (below 6.4, so on the rising edge \checkmark).}
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\prob{9}{The printer-head controller and its tuning}{20}
+
+Error terms (cm): NB $=\trap[-20,-20,-10,-5]$, NS $=\tri[-10,-5,0]$, Z $=\tri[-5,0,5]$, PS $=\tri[0,5,10]$, PB $=\trap[5,10,20,20]$. Voltage terms (V): NB $=\trap[-12,-12,-6,-3]$, NS $=\tri[-6,-3,0]$, Z $=\tri[-3,0,3]$, PS $=\tri[0,3,6]$, PB $=\trap[3,6,12,12]$. Rules: IF error is $T$ THEN voltage is $T$.
+\begin{enumerate}
+\item \pts{4} Fuzzify $e=3$ cm.
+\sol{Z $=(5-3)/5=0.4$; PS $=3/5=0.6$; others 0.}
+\item \pts{6} Compute the voltage with MOM, SOM, LOM and with the weighted average (peaks Z $=0$, PS $=3$ V).
+\sol{PS clipped at 0.6 is the maximum: $\tri[0,3,6]\ge0.6\Leftrightarrow z\in[1.8,4.2]$. MOM $=3.0$, SOM $=1.8$, LOM $=4.2$ V. Weighted average $=(0.4\cdot0+0.6\cdot3)/1=1.8$ V. (Centroid, numerically: $\approx1.74$ V.)}
+\end{enumerate}
+The plant is $P(s)/V(s)=30/((s+2)(s+6))$ and the reference is $r=10$ cm.
+\begin{enumerate}[resume]
+\item \pts{6} For a proportional controller with $K_p=1.2$ compute $e_{ss}$, the damping ratio $\zeta$ and the percent overshoot $e^{-\pi\zeta/\sqrt{1-\zeta^2}}$ (ignore saturation).
+\sol{Closed loop: $s^2+8s+12+30K_p=s^2+8s+48$. $e_{ss}=\frac{12}{48}\,10=2.5$ cm. $\omega_n=\sqrt{48}=6.93$, $\zeta=8/(2\cdot6.93)=0.577$, overshoot $=e^{-\pi(0.577)/0.816}=0.108$ $\Rightarrow$ $\approx10.8\%$.}
+\item \pts{4} In the FLC you make the Zero error term narrower ($\pm2$ cm instead of $\pm5$ cm, neighbours scaled). Predict the effect on the control curve near $e=0$ and on the step response.
+\sol{The curve becomes steeper near 0 (higher local gain, roughly $3/2=1.5$ V/cm instead of $3/5=0.6$ V/cm): smaller steady-state error and faster response, but more overshoot and risk of oscillation.}
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\prob{10}{Sugeno models and ANFIS}{15}
+
+A first-order Sugeno model with product T-norm has two rules:\\
+R1: IF $x$ is $A_1$ AND $y$ is $B_1$ THEN $f_1=x+y+1$; \quad R2: IF $x$ is $A_2$ AND $y$ is $B_2$ THEN $f_2=2x-y$.
+\begin{enumerate}
+\item \pts{6} For $(x,y)=(2,1)$ the memberships are $\mu_{A_1}=0.8$, $\mu_{B_1}=0.6$, $\mu_{A_2}=0.3$, $\mu_{B_2}=0.9$. Compute $w_i$, $\bar w_i$, $f_i$ and the output.
+\sol{$w_1=0.48$, $w_2=0.27$; $\bar w_1=0.64$, $\bar w_2=0.36$; $f_1=4$, $f_2=3$; $f=0.64\cdot4+0.36\cdot3=3.64$.}
+\item \pts{4} Name the five ANFIS layers and say which ones contain adaptive parameters.
+\sol{L1 membership (fuzzification) — adaptive premise parameters; L2 product ($w_i$); L3 normalisation ($\bar w_i$); L4 consequent $\bar w_if_i$ — adaptive consequent parameters $(p_i,q_i,r_i)$; L5 sum.}
+\item \pts{5} Explain the hybrid learning rule: which parameters are found by least squares, which by gradient descent, and why that split is possible. How many parameters has a grid ANFIS with 2 inputs and 3 Gaussian MFs each?
+\sol{With premises fixed the output $\sum_i\bar w_i(p_ix+q_iy+r_i)$ is \emph{linear} in the consequent parameters $\Rightarrow$ least squares (forward pass). It is nonlinear in the MF centres/widths $\Rightarrow$ gradient descent (backward pass). Counting: $3^2=9$ rules; premise $6\times2=12$; consequent $9\times3=27$; total 39.}
+\end{enumerate}
+
+\vspace{1em}
+\begin{center}\textit{End of the practice exam. Good luck!}\end{center}
+\end{document}

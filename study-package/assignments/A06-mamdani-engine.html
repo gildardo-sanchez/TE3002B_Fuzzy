@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a Mamdani inference engine · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc assignment">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/A06-mamdani-engine.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 3 · Session 6</span><span>Individual or pairs</span><span>⏱ 4 h</span><span><a href="../labs/a06_mamdani.py">a06_mamdani.py</a></span></div>
+<h1>Assignment A06 · Build a Mamdani inference engine</h1>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Estimated time</th>
+<th>Related session</th>
+<th>Code</th>
+<th>Submit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Individual or pairs</td>
+<td>4 h</td>
+<td>Session 6 (deck 07)</td>
+<td><code>labs/a06_mamdani.py</code></td>
+<td>Canvas: <code>.py</code> file + short PDF report</td>
+</tr>
+</tbody>
+</table>
+<h2>Learning goals</h2>
+<ul>
+<li>Execute the five stages of Mamdani inference by hand.</li>
+<li>Implement a generic inference engine and validate it on the class examples.</li>
+<li>Read a controller through its control surface.</li>
+</ul>
+<h2>Part A — By hand (30 pts)</h2>
+<p>Use the <strong>robot-speed controller</strong> from class: distance <em>near</em> = trap<span class="arithmatex">\([0, 0, 0.5, 1.2]\)</span>, <em>medium</em> = tri<span class="arithmatex">\([0.5, 1.25, 2]\)</span>, <em>far</em> = trap<span class="arithmatex">\([1.3, 2, 3, 3]\)</span> (m); heading error <em>small</em> = trap<span class="arithmatex">\([0, 0, 10, 35]\)</span>, <em>large</em> = trap<span class="arithmatex">\([15, 45, 90, 90]\)</span> (°); output peaks <em>slow</em> 0.05, <em>medium</em> 0.25, <em>fast</em> 0.45 m/s. Rules: R1 far ∧ small → fast; R2 medium ∧ small → medium; R3 near ∨ large → slow.</p>
+<ol>
+<li><strong>(15 pts)</strong> For <span class="arithmatex">\(d = 0.8\)</span> m and heading error 5°: fuzzify, compute <span class="arithmatex">\(w_1, w_2, w_3\)</span> and the speed with Center of Maxima.</li>
+<li><strong>(15 pts)</strong> Crane (Von Altrock): Distance <em>medium</em> = tri<span class="arithmatex">\([5, 10, 30]\)</span>, <em>far</em> = trap<span class="arithmatex">\([10, 30, 30, 30]\)</span> yd; Angle <em>zero</em> = tri<span class="arithmatex">\([-5, 0, 5]\)</span>, <em>pos_small</em> = tri<span class="arithmatex">\([0, 5, 50]\)</span> °; rules R1 medium ∧ pos_small → pos_medium, R2 medium ∧ zero → zero, R3 far ∧ zero → pos_medium; peaks zero 0 kW, pos_medium 8 kW. Compute the power for Distance = 8 yd and Angle = 2°.</li>
+</ol>
+<h2>Part B — Python (50 pts)</h2>
+<p>Implement <code>fuzzify</code>, <code>rule_strength</code>, <code>mamdani</code> and <code>control_surface</code> in <code>labs/a06_mamdani.py</code> (your own engine — scikit-fuzzy may only be used to <em>build</em> membership arrays). Check with <code>pytest tests/test_a06.py -v</code> — the tests reproduce the crane (6.4 kW) and the robot-speed (≈ 0.30 m/s) results from class.</p>
+<p>Then:</p>
+<ol>
+<li>Verify your Part A answers with the engine (CoM and centroid).</li>
+<li>Plot the <strong>control surface</strong> speed(<span class="arithmatex">\(d\)</span>, heading) on <span class="arithmatex">\([0, 3] \times [0, 90]\)</span> for CoM and for centroid.</li>
+<li>Extend the controller with a <strong>second output</strong>, the turn rate <span class="arithmatex">\(\omega\)</span> (terms <em>left / none / right</em>, using the <em>signed</em> heading error), and write the rules. Plot both surfaces.</li>
+</ol>
+<h2>Part C — Short report (20 pts)</h2>
+<ol>
+<li>Where is the speed surface steepest? What does that mean for the robot's behaviour?</li>
+<li>Find an input where CoM and centroid differ the most and explain why.</li>
+<li>Is your extended rule base complete? How did you check it?</li>
+</ol>
+<h2>Rubric</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part A</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Part B — tests</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Part B — surfaces and second output</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Part C</td>
+<td>20</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

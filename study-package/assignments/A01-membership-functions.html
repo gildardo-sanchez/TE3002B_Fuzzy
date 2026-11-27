@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membership functions for robot perception · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc assignment">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/A01-membership-functions.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 1 · Session 1</span><span>Individual</span><span>⏱ 2–3 h</span><span><a href="../labs/a01_membership.py">a01_membership.py</a></span></div>
+<h1>Assignment A01 · Membership functions for robot perception</h1>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Estimated time</th>
+<th>Related session</th>
+<th>Code</th>
+<th>Submit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Individual</td>
+<td>2–3 h</td>
+<td>Session 1 (decks 01–02)</td>
+<td><code>labs/a01_membership.py</code></td>
+<td>Canvas: <code>.py</code> file + short PDF report</td>
+</tr>
+</tbody>
+</table>
+<h2>Learning goals</h2>
+<ul>
+<li>Compute membership degrees by hand and explain what they mean (and what they do <em>not</em> mean).</li>
+<li>Implement the five classic membership functions with NumPy.</li>
+<li>Design a small linguistic variable for a robot sensor.</li>
+</ul>
+<h2>Part A — By hand (30 pts)</h2>
+<p>Show every computation.</p>
+<ol>
+<li><strong>(8 pts)</strong> The term <em>close</em> of a sonar is the trapezoid <span class="arithmatex">\([0, 0, 0.4, 1.2]\)</span> m. Compute <span class="arithmatex">\(\mu_{\text{close}}\)</span> at 0.3, 0.8, 1.0 and 1.5 m. Then compare with the crisp set "close ⇔ <span class="arithmatex">\(d \le 1.0\)</span> m": what would a braking command proportional to each one do as the robot drives from 1.5 m to 0.3 m?</li>
+<li><strong>(10 pts)</strong> A line follower measures the lateral error <span class="arithmatex">\(e\)</span> (cm) with terms <em>left</em> = trap<span class="arithmatex">\([-5,-5,-2,0]\)</span>, <em>centre</em> = tri<span class="arithmatex">\([-2,0,2]\)</span>, <em>right</em> = trap<span class="arithmatex">\([0,2,5,5]\)</span>. Fuzzify <span class="arithmatex">\(e = -0.5\)</span> and <span class="arithmatex">\(e = 1.2\)</span> cm (give the degree in each term). Do the degrees of each reading add up to 1? Why is that a desirable property?</li>
+<li><strong>(8 pts)</strong> Compute: (a) the sigmoid <em>far</em> with slope <span class="arithmatex">\(a = 4\)</span> and crossover <span class="arithmatex">\(c = 1.8\)</span> m at <span class="arithmatex">\(d = 1.8\)</span> and <span class="arithmatex">\(d = 2.3\)</span> m; (b) the generalized bell <span class="arithmatex">\(a = 0.5\)</span>, <span class="arithmatex">\(b = 2\)</span>, <span class="arithmatex">\(c = 1\)</span> at <span class="arithmatex">\(x = 1.25\)</span>.</li>
+<li><strong>(4 pts)</strong> A classmate says: "<span class="arithmatex">\(\mu_{\text{close}}(0.8) = 0.5\)</span> means there is a 50 % chance that the obstacle is close". Correct the statement in two sentences.</li>
+</ol>
+<h2>Part B — Python (50 pts)</h2>
+<p>Complete <code>labs/a01_membership.py</code>:</p>
+<ul>
+<li><code>trimf</code>, <code>trapmf</code>, <code>gaussmf</code>, <code>gbellmf</code>, <code>sigmf</code> — vectorised (scalar or array input), values in [0, 1], shoulders (<span class="arithmatex">\(a=b\)</span> or <span class="arithmatex">\(c=d\)</span>) handled without division by zero. <strong>Do not use scikit-fuzzy here.</strong></li>
+<li><code>distance_terms(d)</code> — the <em>near / medium / far</em> variable used in class (see the docstring).</li>
+</ul>
+<p>Check your work with <code>pytest tests/test_a01.py -v</code> (5 tests). Then, in a script or notebook:</p>
+<ol>
+<li>Plot your five functions next to the scikit-fuzzy versions with the same parameters and report the maximum absolute difference. <strong>Careful:</strong> <code>skfuzzy.sigmf(x, b, c)</code> uses (centre, slope).</li>
+<li>Plot the three distance terms on [0, 3] m and mark the reading <span class="arithmatex">\(d = 1.6\)</span> m with its degrees.</li>
+</ol>
+<h2>Part C — Short report (20 pts)</h2>
+<p>One page (PDF) with the two plots and answers to:</p>
+<ol>
+<li>Which of the five shapes would you choose for (a) "battery low", (b) "joint angle around 90°", (c) "far" for an ultrasonic sensor? Justify each choice in one sentence.</li>
+<li>Your <em>near / medium / far</em> terms: is there any distance where no term reaches 0.5? Is that a problem for a controller?</li>
+</ol>
+<h2>Rubric</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part A — correct values with shown work</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Part B — all tests pass</td>
+<td>35</td>
+</tr>
+<tr>
+<td>Part B — comparison with scikit-fuzzy and plots</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Part C — justified, concise answers</td>
+<td>20</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Academic integrity: you may discuss ideas with classmates, but the code and the report must be your own.</p>
+</blockquote>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

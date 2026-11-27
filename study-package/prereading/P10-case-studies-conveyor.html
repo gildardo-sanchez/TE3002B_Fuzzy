@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case studies and the conveyor-belt challenge · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc prereading">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/P10-case-studies-conveyor.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 5 · Session 10</span><span>⏱ 15 min</span><span><a href="../../decks/12-conveyor-belt-case-study.html">deck 12</a></span></div>
+<h1>Pre-reading 10 · Case studies and the conveyor-belt challenge</h1>
+<blockquote>
+<p><strong>Read before Session 10.</strong> ≈ 15 minutes. Install the CoppeliaSim client: <code>pip install -U coppeliasim-zmqremoteapi-client</code>.</p>
+</blockquote>
+<h2>Why this matters for a roboticist</h2>
+<p>Fuzzy control left the lab decades ago. Seeing where it succeeded — and why — helps you recognise when it is the right tool. In the last lab you will control a real-looking system in simulation: a ball on a conveyor belt in CoppeliaSim.</p>
+<h2>Key ideas</h2>
+<p><strong>Industrial milestones</strong></p>
+<ul>
+<li><strong>Cement kilns</strong> (F.L. Smidth, Denmark, around 1980): operators' rules turned into one of the first industrial fuzzy controllers [HO82].</li>
+<li><strong>Sendai subway</strong> (Hitachi, 1987): fuzzy automatic train operation — smoother acceleration/braking and accurate stops [Sugeno85].</li>
+<li><strong>Container cranes</strong>: anti-sway positioning that imitates expert operators [VA].</li>
+<li><strong>Consumer products and automotive</strong>: washing machines, cameras, air conditioners, transmissions, ABS.</li>
+<li><strong>Robotics</strong>: behaviour-based navigation, obstacle avoidance and wall following with fuzzy rules; neuro-fuzzy tuning of manipulator and UAV controllers [Saffiotti97].</li>
+</ul>
+<p>The common pattern: <strong>expert knowledge exists, an accurate model does not</strong> (or is too costly).</p>
+<p><strong>The conveyor-belt challenge.</strong> A ball sits on a belt that spans −0.75 m … 0.75 m. You command the belt speed; the ball follows it with some lag. Goal: bring the ball to a target (0.6, −0.6 or 0 m) without overshooting past the edges, settling in about 1.5–2.5 s.</p>
+<ul>
+<li>Error only ($e = $ target − <span class="arithmatex">\(x\)</span>, 3 rules) → a fuzzy <strong>P</strong> controller: faster, but overshoots because of the lag.</li>
+<li>Error + ball velocity (<span class="arithmatex">\(v\)</span>, 3×3 table) → a fuzzy <strong>PD</strong> controller: the rule "target to the right AND already moving right → push only a little" brakes before arrival.</li>
+</ul>
+<p><strong>CoppeliaSim via ZeroMQ.</strong> The Python client connects to a running CoppeliaSim instance:</p>
+<pre><code class="language-python">from coppeliasim_zmqremoteapi_client import RemoteAPIClient
+sim = RemoteAPIClient().require('sim')
+ball = sim.getObject('/Sphere')
+sim.setStepping(True); sim.startSimulation()
+x = sim.getObjectPosition(ball, -1)[0]      # read the ball position, compute u, send it, then sim.step()
+</code></pre>
+<p>How the belt speed is set depends on the conveyor model of your CoppeliaSim version — open its script to find the exact call.</p>
+<h2>Check yourself</h2>
+<ol>
+<li>What do the cement kiln, the subway and the crane have in common that made fuzzy control attractive?</li>
+<li>Why does the velocity input reduce overshoot on the conveyor?</li>
+<li>Write the rule of the 3×3 table for (e = Z, v = P) and justify it.</li>
+</ol>
+<details>
+<summary>Answers</summary>
+<ol>
+<li>Skilled human operators could control them well, but accurate models were hard to obtain.</li>
+<li>It adds derivative (damping) action: the controller anticipates and slows down while the ball is already approaching.</li>
+<li>IF e is Z AND v is P THEN u is NS: the ball is at the target but still moving right, so move the belt slightly left to stop it.</li>
+</ol>
+</details>
+<h2>Go deeper (optional)</h2>
+<ul>
+<li><strong>[Saffiotti97]</strong> — survey of fuzzy logic in autonomous robot navigation.</li>
+<li><strong>[Sugeno85]</strong> — collection of early industrial applications (including the Sendai subway).</li>
+<li><strong>[PY] ch. 3</strong> — case studies in design and implementation.</li>
+<li>CoppeliaSim user manual, ZeroMQ remote API section: <a href="https://manual.coppeliarobotics.com">https://manual.coppeliarobotics.com</a>.</li>
+</ul>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

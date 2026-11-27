@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuzzy inference systems (Mamdani) · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc prereading">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/P06-fuzzy-inference-systems.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 3 · Session 6</span><span>⏱ 20 min</span><span><a href="../../decks/07-fuzzy-inference-examples.html">deck 07</a></span></div>
+<h1>Pre-reading 6 · Fuzzy inference systems (Mamdani)</h1>
+<blockquote>
+<p><strong>Read before Session 6.</strong> ≈ 20 minutes.</p>
+</blockquote>
+<h2>Why this matters for a roboticist</h2>
+<p>This is where all the pieces become a controller. In class we will run three complete systems: an inverted pendulum, a mobile robot choosing its speed, and Von Altrock's container crane. If you understand the five stages below, you can build any of them.</p>
+<h2>Key ideas</h2>
+<p><strong>The control loop.</strong> Read the state → fuzzify → reason with the rules → defuzzify → act → repeat. Fuzzification moves from the <em>numerical</em> level up to the <em>linguistic</em> level; inference stays linguistic; defuzzification comes back down.</p>
+<p><strong>The five stages of Mamdani inference (Mamdani &amp; Assilian, 1975)</strong></p>
+<ol>
+<li><strong>Fuzzify</strong> each crisp input: compute its degree in every term (singleton fuzzification).</li>
+<li><strong>Rule strength</strong> (firing strength): combine the antecedents of each rule with a T-norm for AND (min) or an S-norm for OR (max) → <span class="arithmatex">\(w_i\)</span>.</li>
+<li><strong>Implication</strong>: cut (min) — or scale (product) — the consequent fuzzy set of each rule at <span class="arithmatex">\(w_i\)</span>.</li>
+<li><strong>Aggregation</strong>: union (max) of all the clipped consequents → one fuzzy output set.</li>
+<li><strong>Defuzzification</strong>: one crisp command — centroid, or <em>Center of Maxima</em> (CoM) <span class="arithmatex">\(\;y^* = \sum_k w_k\, \bar y_k / \sum_k w_k\)</span>, where <span class="arithmatex">\(\bar y_k\)</span> is the peak of output term <span class="arithmatex">\(k\)</span> and <span class="arithmatex">\(w_k\)</span> the largest strength of the rules that conclude it.</li>
+</ol>
+<p><strong>Rule tables.</strong> With two inputs and a handful of terms, the rule base is a table. For the inverted pendulum (angle θ, angular velocity ω, output cart speed) the given rules follow the pattern <em>speed ≈ θ + ω</em> — a fuzzy <strong>PD controller</strong>: the ω input adds damping ("the pole is already recovering, don't push").</p>
+<p><strong>Completeness.</strong> For every possible input at least one rule must fire. Otherwise the aggregated set is empty and the output is undefined — a classic bug.</p>
+<h2>Worked mini-example — how fast should my robot go?</h2>
+<p>Inputs: obstacle distance <span class="arithmatex">\(d\)</span> (near = trap[0, 0, 0.5, 1.2], medium = tri[0.5, 1.25, 2], far = trap[1.3, 2, 3, 3] m) and heading error <span class="arithmatex">\(|\theta_e|\)</span> (small = trap[0, 0, 10, 35], large = trap[15, 45, 90, 90] °). Output speed peaks: slow 0.05, medium 0.25, fast 0.45 m/s.</p>
+<ul>
+<li>R1: IF <span class="arithmatex">\(d\)</span> far AND heading small → fast</li>
+<li>R2: IF <span class="arithmatex">\(d\)</span> medium AND heading small → medium</li>
+<li>R3: IF <span class="arithmatex">\(d\)</span> near OR heading large → slow</li>
+</ul>
+<p>At <span class="arithmatex">\(d = 1.6\)</span> m, <span class="arithmatex">\(|\theta_e| = 20°\)</span>: far 0.43, medium 0.53, near 0; small 0.6, large 0.17.
+<span class="arithmatex">\(w_1 = \min(0.43, 0.6) = 0.43\)</span>, <span class="arithmatex">\(w_2 = \min(0.53, 0.6) = 0.53\)</span>, <span class="arithmatex">\(w_3 = \max(0, 0.17) = 0.17\)</span>.</p>
+<div class="arithmatex">\[ v^* = \frac{0.43(0.45) + 0.53(0.25) + 0.17(0.05)}{0.43+0.53+0.17} \approx 0.30\ \text{m/s}. \]</div>
+<h2>Check yourself</h2>
+<ol>
+<li>In the crane example, Distance = 12 yd gives medium = 0.9, far = 0.1, and Angle = 4° gives pos_small = 0.8, zero = 0.2. With R1 (medium ∧ pos_small → pos_medium), R2 (medium ∧ zero → zero), R3 (far ∧ zero → pos_medium), what are <span class="arithmatex">\(w_1, w_2, w_3\)</span>?</li>
+<li>With peaks zero = 0 kW and pos_medium = 8 kW, what power does CoM give?</li>
+<li>Why does R3 of the robot example use OR rather than AND?</li>
+</ol>
+<details>
+<summary>Answers</summary>
+<ol>
+<li>0.8, 0.2, 0.1 (pos_medium gets max(0.8, 0.1) = 0.8).</li>
+<li><span class="arithmatex">\((0.2\cdot 0 + 0.8\cdot 8)/(0.2+0.8) = 6.4\)</span> kW.</li>
+<li>Either reason alone — an obstacle near <em>or</em> a sharp turn ahead — is enough to slow down.</li>
+</ol>
+</details>
+<h2>Go deeper (optional)</h2>
+<ul>
+<li><strong>[MA75]</strong> — the first fuzzy controller (a steam engine), only 13 pages.</li>
+<li><strong>[PY] ch. 2</strong> — the complete Mamdani controller step by step, with the inverted pendulum.</li>
+<li><strong>[VA]</strong> — the container-crane example used in class.</li>
+<li><strong>[JSM] ch. 4</strong> — Mamdani, Sugeno and Tsukamoto inference systems compared.</li>
+<li><strong>[Saffiotti97]</strong> — rule-based behaviours for robot navigation.</li>
+</ul>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

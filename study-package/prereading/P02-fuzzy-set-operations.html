@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuzzy set operations — AND, OR, NOT in degrees · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc prereading">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/P02-fuzzy-set-operations.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 1 · Session 2</span><span>⏱ 15 min</span><span><a href="../../decks/03-fuzzy-set-operations.html">deck 03</a></span></div>
+<h1>Pre-reading 2 · Fuzzy set operations — AND, OR, NOT in degrees</h1>
+<blockquote>
+<p><strong>Read before Session 2.</strong> ≈ 15 minutes.</p>
+</blockquote>
+<h2>Why this matters for a roboticist</h2>
+<p>Every rule of a controller combines conditions: "IF the obstacle is close <strong>AND</strong> the robot is fast…", "IF the left <strong>OR</strong> the front sonar detects something…". In crisp logic the answer is 0 or 1. In fuzzy logic we need operators that combine <em>degrees</em> and still behave like AND/OR/NOT when the degrees are 0 or 1.</p>
+<h2>Key ideas</h2>
+<p>Let <span class="arithmatex">\(A\)</span> and <span class="arithmatex">\(B\)</span> be fuzzy sets on the same universe <span class="arithmatex">\(X\)</span>.</p>
+<p><strong>Zadeh's standard operators</strong></p>
+<div class="arithmatex">\[ \mu_{A\cup B}(x) = \max\big(\mu_A(x), \mu_B(x)\big), \qquad \mu_{A\cap B}(x) = \min\big(\mu_A(x), \mu_B(x)\big), \qquad \mu_{\overline{A}}(x) = 1 - \mu_A(x). \]</div>
+<ul>
+<li>Union (OR) is the <strong>upper envelope</strong> of the two curves; intersection (AND) is the <strong>lower envelope</strong>.</li>
+<li>When <span class="arithmatex">\(\mu \in \{0,1\}\)</span> they reduce <em>exactly</em> to Boolean OR, AND, NOT.</li>
+</ul>
+<p><strong>T-norms and S-norms.</strong> min is not the only valid AND. Any function <span class="arithmatex">\(T(a,b)\)</span> that is commutative, associative, monotone and satisfies <span class="arithmatex">\(T(a,1)=a\)</span> is a <strong>T-norm</strong> (a fuzzy AND); its dual <span class="arithmatex">\(S(a,b) = 1 - T(1-a, 1-b)\)</span> is an <strong>S-norm</strong> (a fuzzy OR).</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>AND <span class="arithmatex">\(T(a,b)\)</span></th>
+<th>OR <span class="arithmatex">\(S(a,b)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zadeh</td>
+<td><span class="arithmatex">\(\min(a,b)\)</span></td>
+<td><span class="arithmatex">\(\max(a,b)\)</span></td>
+</tr>
+<tr>
+<td>Algebraic</td>
+<td><span class="arithmatex">\(a\cdot b\)</span></td>
+<td><span class="arithmatex">\(a + b - ab\)</span></td>
+</tr>
+<tr>
+<td>Bounded (Łukasiewicz)</td>
+<td><span class="arithmatex">\(\max(0, a+b-1)\)</span></td>
+<td><span class="arithmatex">\(\min(1, a+b)\)</span></td>
+</tr>
+<tr>
+<td>Drastic</td>
+<td><span class="arithmatex">\(b\)</span> if <span class="arithmatex">\(a=1\)</span>, <span class="arithmatex">\(a\)</span> if <span class="arithmatex">\(b=1\)</span>, else 0</td>
+<td><span class="arithmatex">\(b\)</span> if <span class="arithmatex">\(a=0\)</span>, <span class="arithmatex">\(a\)</span> if <span class="arithmatex">\(b=0\)</span>, else 1</td>
+</tr>
+</tbody>
+</table>
+<p>For any <span class="arithmatex">\(a, b\)</span>: drastic ≤ bounded ≤ product ≤ min. The min is the <em>largest</em> T-norm. The product gives smoother control surfaces and is the standard AND in neuro-fuzzy systems.</p>
+<p><strong>Laws that break.</strong> With min/max/1−μ, commutativity, associativity, distributivity, idempotence, involution and De Morgan's laws still hold. But the <strong>law of excluded middle</strong> (<span class="arithmatex">\(A \cup \overline{A} = X\)</span>) and the <strong>law of contradiction</strong> (<span class="arithmatex">\(A \cap \overline{A} = \emptyset\)</span>) do <strong>not</strong>: if <span class="arithmatex">\(\mu_A(x)=0.5\)</span>, then <span class="arithmatex">\(\mu_{A\cap\overline{A}}(x) = 0.5\)</span>. This is not a bug — an obstacle at 1 m really is somewhat "close" and somewhat "not close".</p>
+<h2>Worked mini-example</h2>
+<p>A robot moves at a speed that is <em>fast</em> to degree 0.7, and an obstacle is <em>close</em> to degree 0.4.</p>
+<ul>
+<li>fast AND close: min = 0.4, product = 0.28, bounded = 0.1</li>
+<li>fast OR close: max = 0.7, algebraic sum = 0.82, bounded = 1.0</li>
+<li>NOT close: 0.6</li>
+</ul>
+<pre><code class="language-python">import numpy as np
+a, b = 0.7, 0.4
+print(min(a, b), a * b, max(0, a + b - 1))    # 0.4 0.28 0.1
+print(max(a, b), a + b - a * b, min(1, a + b))  # 0.7 0.82 1.0
+</code></pre>
+<h2>Check yourself</h2>
+<ol>
+<li>Which T-norm is the largest? Which is the smallest?</li>
+<li>Verify De Morgan with the algebraic pair for <span class="arithmatex">\(a=0.7\)</span>, <span class="arithmatex">\(b=0.4\)</span>: is <span class="arithmatex">\(1 - S(a,b) = T(1-a, 1-b)\)</span>?</li>
+<li>For which value of <span class="arithmatex">\(\mu_A(x)\)</span> is <span class="arithmatex">\(\mu_{A\cap\overline{A}}(x)\)</span> maximal, and what is that maximum?</li>
+</ol>
+<details>
+<summary>Answers</summary>
+<ol>
+<li>Largest: min. Smallest: the drastic product.</li>
+<li><span class="arithmatex">\(1 - 0.82 = 0.18\)</span> and <span class="arithmatex">\((0.3)(0.6) = 0.18\)</span>. ✓</li>
+<li>At <span class="arithmatex">\(\mu_A = 0.5\)</span>; the maximum is 0.5.</li>
+</ol>
+</details>
+<h2>Go deeper (optional)</h2>
+<ul>
+<li><strong>[KY] ch. 3</strong> — operations on fuzzy sets, axioms of t-norms and t-conorms.</li>
+<li><strong>[R] ch. 2</strong> — fuzzy set operations and their properties with examples.</li>
+<li><strong>[JSM] ch. 2</strong> — compact presentation with figures of each operator.</li>
+<li>scikit-fuzzy: <code>fuzz.fuzzy_and</code>, <code>fuzz.fuzzy_or</code>, <code>fuzz.fuzzy_not</code> in the <a href="https://pythonhosted.org/scikit-fuzzy/">documentation</a>.</li>
+</ul>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

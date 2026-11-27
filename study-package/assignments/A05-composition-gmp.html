@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composition and generalized modus ponens · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc assignment">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/A05-composition-gmp.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 3 · Session 5</span><span>Individual or pairs</span><span>⏱ 3 h</span><span><a href="../labs/a05_composition.py">a05_composition.py</a></span></div>
+<h1>Assignment A05 · Composition and generalized modus ponens</h1>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Estimated time</th>
+<th>Related session</th>
+<th>Code</th>
+<th>Submit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Individual or pairs</td>
+<td>3 h</td>
+<td>Session 5 (deck 06)</td>
+<td><code>labs/a05_composition.py</code></td>
+<td>Canvas: <code>.py</code> file + short PDF report</td>
+</tr>
+</tbody>
+</table>
+<h2>Learning goals</h2>
+<ul>
+<li>Compute Cartesian products and compositions of relations.</li>
+<li>Apply the generalized modus ponens (GMP) and relate it to the firing strength of a rule.</li>
+</ul>
+<h2>Part A — By hand (35 pts)</h2>
+<ol>
+<li><strong>(12 pts) Chaining knowledge.</strong> Readings <span class="arithmatex">\(x\)</span> = {left_close, front_close}; situations <span class="arithmatex">\(y\)</span> = {corridor, dead_end, open}; actions <span class="arithmatex">\(z\)</span> = {slow_down, turn_around}.
+$$ R_1 = \begin{bmatrix} 0.8 &amp; 0.6 &amp; 0.1 \ 0.3 &amp; 0.9 &amp; 0.2 \end{bmatrix}, \qquad R_2 = \begin{bmatrix} 0.6 &amp; 0.2 \ 0.9 &amp; 1.0 \ 0.1 &amp; 0 \end{bmatrix}. $$
+Compute <span class="arithmatex">\(R_1 \circ R_2\)</span> with max-min <strong>and</strong> with max-product. Show the min (or product) of every chain for at least one entry.</li>
+<li><strong>(15 pts) GMP on a discrete universe.</strong> <span class="arithmatex">\(x \in \{0.5, 1, 1.5, 2\}\)</span> m, <span class="arithmatex">\(y \in \{0, 0.5, 1\}\)</span> (brake command).
+<em>close</em> <span class="arithmatex">\(A = [1, 0.7, 0.3, 0]\)</span>, <em>brake hard</em> <span class="arithmatex">\(B = [0, 0.5, 1]\)</span>, fact "the obstacle is about 1.5 m" <span class="arithmatex">\(A' = [0, 0.5, 1, 0.5]\)</span>.
+(a) Build <span class="arithmatex">\(R = A \times B\)</span> (min). (b) Compute <span class="arithmatex">\(B' = A' \circ R\)</span>. (c) Compute <span class="arithmatex">\(w = \max_x \min(A', A)\)</span> and check that <span class="arithmatex">\(B' = \min(w, B)\)</span>.</li>
+<li><strong>(8 pts)</strong> Repeat 2(c) for a crisp reading of exactly 1 m (singleton). What is <span class="arithmatex">\(w\)</span>?</li>
+</ol>
+<h2>Part B — Python (45 pts)</h2>
+<p>Complete <code>labs/a05_composition.py</code> and check with <code>pytest tests/test_a05.py -v</code>. Then:</p>
+<ol>
+<li><strong>Collision risk.</strong> With <em>fast</em> = sigmoid(<span class="arithmatex">\(a = 12\)</span>, <span class="arithmatex">\(c = 0.5\)</span>) on speed [0, 1] m/s and <em>close</em> = sigmoid(<span class="arithmatex">\(a = -5\)</span>, <span class="arithmatex">\(c = 1.0\)</span>) on distance [0, 3] m, build <span class="arithmatex">\(A \times B\)</span> with min and with product and plot both as surfaces or heat-maps. Mark the region where risk ≥ 0.5.</li>
+<li><strong>GMP and sensor noise.</strong> Rule: IF obstacle is <em>close</em> THEN brake <em>hard</em> (brake = sigmoid(<span class="arithmatex">\(a = 10\)</span>, <span class="arithmatex">\(c = 0.6\)</span>) on [0, 1]). Model a sonar reading as a Gaussian fact centred at <span class="arithmatex">\(d_0\)</span> with width <span class="arithmatex">\(\sigma\)</span>. Plot <span class="arithmatex">\(w\)</span> as a function of <span class="arithmatex">\(d_0 \in [0, 3]\)</span> for <span class="arithmatex">\(\sigma \in \{0.01, 0.15, 0.4\}\)</span>. What does a noisier sensor do to the braking?</li>
+</ol>
+<h2>Part C — Short report (20 pts)</h2>
+<ol>
+<li>Explain in words why max-min composition is "the strongest chain, where each chain is as strong as its weakest link".</li>
+<li>Interpret your <span class="arithmatex">\(w(d_0)\)</span> plot: is it safer for a robot to model its sensor as noisier than it really is? What is the price?</li>
+</ol>
+<h2>Rubric</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part A</td>
+<td>35</td>
+</tr>
+<tr>
+<td>Part B — tests</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Part B — collision-risk and noise study</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Part C</td>
+<td>20</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

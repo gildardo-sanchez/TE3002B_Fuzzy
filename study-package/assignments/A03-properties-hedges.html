@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support, core, α-cuts and hedges · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc assignment">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/A03-properties-hedges.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 2 · Session 3</span><span>Individual</span><span>⏱ 2–3 h</span><span><a href="../labs/a03_properties.py">a03_properties.py</a></span></div>
+<h1>Assignment A03 · Support, core, α-cuts and hedges</h1>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Estimated time</th>
+<th>Related session</th>
+<th>Code</th>
+<th>Submit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Individual</td>
+<td>2–3 h</td>
+<td>Session 3 (deck 04)</td>
+<td><code>labs/a03_properties.py</code></td>
+<td>Canvas: <code>.py</code> file + short PDF report</td>
+</tr>
+</tbody>
+</table>
+<h2>Learning goals</h2>
+<ul>
+<li>Characterise a fuzzy set (support, core, α-cuts, height, normality, convexity, cardinality).</li>
+<li>Use hedges to build new linguistic terms.</li>
+<li>Choose membership functions from data.</li>
+</ul>
+<h2>Part A — By hand (30 pts)</h2>
+<p>The battery level of a robot is measured on <span class="arithmatex">\(U = \{0, 10, 20, \dots, 100\}\)</span> %. The term <em>low</em> is</p>
+<div class="arithmatex">\[ \text{low} = 1/0 + 1/10 + 0.9/20 + 0.7/30 + 0.4/40 + 0.1/50 + 0/60 + \dots + 0/100. \]</div>
+<ol>
+<li><strong>(10 pts)</strong> Give the support, core, 0.5-cut, strong 0.4-cut, height and scalar cardinality. Is <em>low</em> normal? Convex?</li>
+<li><strong>(8 pts)</strong> Compute <em>very low</em> (<span class="arithmatex">\(\mu^2\)</span>) and <em>more or less low</em> (<span class="arithmatex">\(\sqrt{\mu}\)</span>) and their 0.5-cuts. Explain in one sentence what the hedge does to the 0.5-cut.</li>
+<li><strong>(6 pts)</strong> The robot must go back to its charger "when the battery is <em>very low</em> with degree at least 0.5". Rewrite that rule as a crisp condition on the battery percentage.</li>
+<li><strong>(6 pts)</strong> Propose trapezoid parameters for <em>medium</em> and <em>high</em> so that <em>low, medium, high</em> form a partition (degrees add up to 1 at every point).</li>
+</ol>
+<h2>Part B — Python (50 pts)</h2>
+<p>Complete <code>labs/a03_properties.py</code> and check with <code>pytest tests/test_a03.py -v</code>. Then:</p>
+<ol>
+<li>Apply your functions to the five MF shapes of A01 on a fine grid. What happens to the <em>support</em> of a Gaussian and a sigmoid? How do you handle it numerically?</li>
+<li>Plot <em>close</em>, <em>very close</em>, <em>far</em>, <em>more or less far</em> and <em>not very close</em> for an obstacle distance on [0, 3] m (close = trap<span class="arithmatex">\([0, 0, 0.4, 1.2]\)</span>, far = sigmoid with <span class="arithmatex">\(a = 5\)</span>, <span class="arithmatex">\(c = 1.8\)</span>).</li>
+<li><strong>Choosing an MF from data.</strong> Generate 500 noisy readings of a wall at 0.5 m: <code>d = np.random.default_rng(0).normal(0.5, 0.04, 500)</code>. Fit a triangle (from min/median/max of the data, or percentiles) and a Gaussian (mean/std) for the term <em>about 0.5 m</em>. Plot both over the histogram and argue which one you would use.</li>
+</ol>
+<h2>Part C — Short report (20 pts)</h2>
+<ol>
+<li>When would you prefer a strong α-cut over an α-cut in a robot program?</li>
+<li>Is <em>not very close</em> the same as <em>more or less far</em>? Use your plot to answer.</li>
+</ol>
+<h2>Rubric</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part A</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Part B — tests</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Part B — plots and MF-from-data study</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Part C</td>
+<td>20</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defuzzification and the printer-head FLC · TE3002B</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../package.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body class="doc assignment">
+<nav class="topnav"><a href="../index.html">⌂ Study package</a><a href="../../index.html">Slides</a><a href="../pdf/A07-defuzz-printer.pdf">⇩ PDF</a></nav>
+<main class="prose">
+<div class="chips"><span>Week 4 · Session 7</span><span>Individual or pairs</span><span>⏱ 3–4 h</span><span><a href="../labs/a07_defuzz.py">a07_defuzz.py</a></span></div>
+<h1>Assignment A07 · Defuzzification and the printer-head FLC</h1>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Estimated time</th>
+<th>Related session</th>
+<th>Code</th>
+<th>Submit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Individual or pairs</td>
+<td>3–4 h</td>
+<td>Session 7 (decks 08–09)</td>
+<td><code>labs/a07_defuzz.py</code> (+ FLCPrinter notebook)</td>
+<td>Canvas: <code>.py</code> + short individual report</td>
+</tr>
+</tbody>
+</table>
+<p>This assignment formalises the <strong>FLCPrinter</strong> lab started in class.</p>
+<h2>Learning goals</h2>
+<ul>
+<li>Compute the main defuzzification methods by hand and in code.</li>
+<li>Build a complete single-input FLC with singleton fuzzification (cut &amp; join).</li>
+<li>Compare defuzzifiers through the control curve.</li>
+</ul>
+<h2>Part A — By hand (30 pts)</h2>
+<p>Printer FLC: error terms NB = trap<span class="arithmatex">\([-20,-20,-10,-5]\)</span>, NS = tri<span class="arithmatex">\([-10,-5,0]\)</span>, Z = tri<span class="arithmatex">\([-5,0,5]\)</span>, PS = tri<span class="arithmatex">\([0,5,10]\)</span>, PB = trap<span class="arithmatex">\([5,10,20,20]\)</span> (cm); voltage terms NB = trap<span class="arithmatex">\([-12,-12,-6,-3]\)</span>, NS = tri<span class="arithmatex">\([-6,-3,0]\)</span>, Z = tri<span class="arithmatex">\([-3,0,3]\)</span>, PS = tri<span class="arithmatex">\([0,3,6]\)</span>, PB = trap<span class="arithmatex">\([3,6,12,12]\)</span> (V); rules "IF error is T THEN voltage is T".</p>
+<ol>
+<li><strong>(12 pts)</strong> For <span class="arithmatex">\(e = 6\)</span> cm: fuzzify, draw the clipped consequents and the aggregated set, and compute MOM, SOM, LOM and the weighted average (peaks PS = 3 V, PB = 9 V).</li>
+<li><strong>(10 pts)</strong> For <span class="arithmatex">\(e = -7\)</span> cm compute MOM, SOM and LOM. Why is LOM <em>smaller in magnitude</em> than MOM here, while for <span class="arithmatex">\(e = 6\)</span> it was larger? What does that tell you about using LOM in a controller?</li>
+<li><strong>(8 pts)</strong> The aggregated set of a controller is a trapezoid rising from 0 to 0.5 on [0, 1], flat at 0.5 on [1, 3.5] and falling to 0 on [3.5, 4]. Compute its centroid by decomposing the area (triangle + rectangle + triangle).</li>
+</ol>
+<h2>Part B — Python (50 pts)</h2>
+<p>Complete <code>labs/a07_defuzz.py</code> (<code>centroid</code>, <code>bisector</code>, <code>mom</code>, <code>som</code>, <code>lom</code>, <code>weighted_average</code>, <code>center_of_sums</code>, <code>error_terms</code>, <code>voltage_terms</code>, <code>printer_flc</code>). Check with <code>pytest tests/test_a07.py -v</code>. Then:</p>
+<ol>
+<li>Fuzzify <span class="arithmatex">\(e \in \{-15, -7, 3, 6, 7\}\)</span> and list active terms and degrees.</li>
+<li>Give the voltage for those inputs with <strong>centroid, MOM and LOM</strong> (table).</li>
+<li>Plot the <strong>control curve</strong> <span class="arithmatex">\(V(e)\)</span> for <span class="arithmatex">\(e \in [-20, 20]\)</span> with the five defuzzifiers in one figure. Measure the computation time of each.</li>
+</ol>
+<h2>Part C — Individual report (20 pts)</h2>
+<p>What are your observations regarding the answers of the different defuzzification methods? Address smoothness, symmetry, the use of the full ±12 V range, and computation time. (Each member of a pair submits their own report.)</p>
+<h2>Rubric</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part A</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Part B — tests</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Part B — table, control curves, timing</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Part C</td>
+<td>20</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+</main>
+<footer class="foot">TE3002B · Module 3 · Intelligent Control — Dr. Gildardo Sánchez Ante · Tecnológico de Monterrey</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [
+    {left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] });
+  document.body.dataset.mathReady = '1';
+});
+</script>
+</body>
+</html>
